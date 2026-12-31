@@ -86,7 +86,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;grid-gap:2
 <svg id="lights" aria-hidden="true"></svg>
 <div id="app"><main class="setup"><h1>Кумівська гра</h1><p>Накриваємо на стіл…</p></main></div>
 <div class="snow" id="conf" aria-hidden="true"></div><div id="bigqr" hidden></div>
-<script src="mqtt.min.js"></script><script src="qrcode.js"></script><script>var __defProp = Object.defineProperty;
+<script src="mqtt.min.js"></script><script src="qrcode.js"></script><script src="peerjs.min.js"></script><script>var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
@@ -616,7 +616,69 @@ var _a, _b;
   const NEWS = ["Олів’є подорожчав, бо дядько взяв добавку вчетверте", "Синоптики обіцяють місцями перегар, уночі сильний", "Холодець пішов у відставку: «Мене тут усі трясуть»", "Чоловік сказав «я на п’ять хвилин» і вийшов з туалету торік", "Кіт повалив ялинку й дав коментар: «Я б зробив це ще раз»", "Кум обіцяє віддати борг «після свят», яких саме — слідство з’ясовує", "Учені довели: тости довші за три хвилини шкодять котлетам", "Сусіди просять тихіше, компанія просить сусідів на чарку", "Пакет із пакетами визнано найстарішим членом родини", "Жінка сказала «роби як хочеш». Чоловіка шукають рятувальники", "Мандарини закінчилися. Паніка, бляха, без паніки", "Дієта почнеться в понеділок, повідомляють джерела в холодильнику"];
   const SLOT = '<div class="slot"></div>', TICK = '<div class="tick"><b>Терміново</b><span>'.concat(NEWS.join(" &nbsp;•&nbsp; "), "</span></div>");
   const net = (room, role, cb) => {
-    const T = "kumgra1/" + room, inn = T + (role === "tv" ? "/c" : "/s"), out = T + (role === "tv" ? "/s" : "/c"), had = {}, cs = (window.KUM_BROKERS || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"]).map((u) => {
+    let n = 0, newest = 0, conns = [];
+    const got = (b) => {
+      let m;
+      try {
+        m = JSON.parse(b);
+      } catch (e) {
+        return;
+      }
+      if (!m || !m.id || had[m.id]) return;
+      if (role === "ph") {
+        if (m.id < newest) return;
+        newest = m.id;
+      }
+      had[m.id] = 1;
+      cb(m.d || {});
+    };
+    const hook = (c) => {
+      c.on("open", () => {
+        conns.push(c);
+        if (role === "tv") pub();
+      });
+      c.on("data", (d) => got(String(d)));
+      const x = () => {
+        conns = conns.filter((k) => k !== c);
+        if (role === "ph") again();
+      };
+      c.on("close", x);
+      c.on("error", x);
+    };
+    let peer = null, wt = 0;
+    const again = () => {
+      clearTimeout(wt);
+      wt = setTimeout(dial, 3500);
+    }, dial = () => {
+      if (!window.Peer || conns.some((c) => c.open)) return;
+      try {
+        if (role === "tv") {
+          if (peer) peer.destroy();
+          peer = new Peer("kumgra-" + room);
+          peer.on("connection", hook);
+          peer.on("disconnected", () => {
+            try {
+              peer.reconnect();
+            } catch (e) {
+            }
+          });
+          peer.on("error", (e) => {
+            if (/unavailable-id|network|server|socket/.test(e.type)) again();
+          });
+        } else {
+          if (!peer || peer.destroyed || peer.disconnected) {
+            if (peer) peer.destroy();
+            peer = new Peer();
+            peer.on("open", () => hook(peer.connect("kumgra-" + room, { reliable: true, serialization: "json" })));
+            peer.on("error", again);
+          } else hook(peer.connect("kumgra-" + room, { reliable: true, serialization: "json" }));
+        }
+      } catch (e) {
+        again();
+      }
+    };
+    setTimeout(dial, 50);
+    const T = "kumgra1/" + room, inn = T + (role === "tv" ? "/c" : "/s"), out = T + (role === "tv" ? "/s" : "/c"), had = {}, cs = (window.KUM_BROKERS || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt", "wss://public:public@public.cloud.shiftr.io", "wss://test.mosquitto.org:8081/mqtt"]).map((u) => {
       const c = mqtt.connect(u, { clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 8e3, clientId: "kum" + Math.random().toString(36).slice(2, 14) });
       c.on("connect", () => {
         c.subscribe(inn);
@@ -625,26 +687,19 @@ var _a, _b;
       c.on("error", () => {
       });
       c.on("message", (t, b) => {
-        let m;
-        try {
-          m = JSON.parse(b.toString());
-        } catch (e) {
-          return;
-        }
-        if (!m || !m.id || had[m.id]) return;
-        if (role === "ph") {
-          if (m.id < newest) return;
-          newest = m.id;
-        }
-        had[m.id] = 1;
-        cb(m.d || {});
+        got(b.toString());
       });
       return c;
     });
-    let n = 0, newest = 0;
-    return { up: () => cs.some((c) => c.connected), send: (d) => {
+    return { up: () => cs.some((c) => c.connected) || conns.some((c) => c.open), tell: () => cs.map((c) => c.connected ? 1 : 0).join("") + "-" + (peer && peer.open ? 1 : 0) + conns.length, send: (d) => {
       const m = JSON.stringify({ id: role === "tv" ? Date.now() * 100 + (n = (n + 1) % 100) : Math.random().toString(36).slice(2) + Date.now(), d });
       cs.forEach((c) => c.connected && c.publish(out, m));
+      conns.forEach((c) => {
+        try {
+          c.open && c.send(m);
+        } catch (e) {
+        }
+      });
     } };
   }, ROOM = (() => {
     let x = "";
@@ -671,7 +726,7 @@ var _a, _b;
   })();
   const kicked = {}, seen = {};
   let voiceOn = false, big = false, link = null;
-  const NET = () => link && link.up() ? "Зв’язок є, чекаємо на вас" : "Підключаюся до зв’язку…";
+  const NET = () => link && link.up() ? "Зв’язок є, чекаємо на вас (" + link.tell() + ")" : "Підключаюся до зв’язку… " + (link ? link.tell() : "");
   const off = (p) => p.pid && Date.now() - (seen[p.pid] || 0) > 16e3;
   const pub = () => {
     if (!link || PHONE) return;
