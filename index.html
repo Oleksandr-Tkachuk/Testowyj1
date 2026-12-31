@@ -154,6 +154,7 @@ var _a, _b;
     const tx = (a, o) => L.send(Object.assign({ p: me, name: joined ? name : "", a, w: st && Date.now() - last < 9e3 ? 0 : 1 }, o || {}));
     const b = (a, t, c = "", x = "", y = "") => '<button data-t="'.concat(a, '" data-x="').concat(x, '" data-y="').concat(y, '" class="').concat(c, '">').concat(t, "</button>");
     const paint = (force) => {
+      if (!joined && $("#nm")) return;
       const i = st ? st.players.findIndex((p) => p.pid === me) : -1, on = Date.now() - last < 11e3;
       const g = JSON.stringify([joined, on, i, peek, bet, sent, st && __spreadProps(__spreadValues({}, st), { f: st.f && __spreadProps(__spreadValues({}, st.f), { ans: st.f.step === 2 ? st.f.ans : 0, bet: st.f.step ? st.f.bet : 0, done: 0 }) })]);
       if (!force && g === sig) return;
@@ -691,7 +692,7 @@ var _a, _b;
       });
       return c;
     });
-    return { up: () => cs.some((c) => c.connected) || conns.some((c) => c.open), tell: () => cs.map((c) => c.connected ? 1 : 0).join("") + "-" + (peer && peer.open ? 1 : 0) + conns.length, send: (d) => {
+    return { up: () => cs.some((c) => c.connected) || conns.some((c) => c.open) || role === "tv" && !!peer && peer.open, tell: () => cs.map((c) => c.connected ? 1 : 0).join("") + "-" + (peer && peer.open ? 1 : 0) + conns.length, send: (d) => {
       const m = JSON.stringify({ id: role === "tv" ? Date.now() * 100 + (n = (n + 1) % 100) : Math.random().toString(36).slice(2) + Date.now(), d });
       cs.forEach((c) => c.connected && c.publish(out, m));
       conns.forEach((c) => {
@@ -726,7 +727,7 @@ var _a, _b;
   })();
   const kicked = {}, seen = {};
   let voiceOn = false, big = false, link = null;
-  const NET = () => link && link.up() ? "Зв’язок є, чекаємо на вас (" + link.tell() + ")" : "Підключаюся до зв’язку… " + (link ? link.tell() : "");
+  const NET = () => link && link.up() ? "Зв’язок є, чекаємо на вас" : "Підключаюся до зв’язку…";
   const off = (p) => p.pid && Date.now() - (seen[p.pid] || 0) > 16e3;
   const pub = () => {
     if (!link || PHONE) return;
