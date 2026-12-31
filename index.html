@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Кумівська гра</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#3b0a26;--beet:#6d1240;--deep:#2a061a;--snow:#fff4e6;--rose:#f3a9b8;--mand:#ff8a1f;--dill:#7fc241}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--snow);font:500 16px/1.4 Rubik,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,.num,.big{font-family:Unbounded,Rubik,sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 20px;background:var(--beet);touch-action:manipulation}
+button:hover{filter:brightness(1.15)}button:disabled{cursor:default;filter:none}
+:focus-visible{outline:4px solid var(--snow);outline-offset:2px}
+.go{background:var(--mand);color:#2a061a;font-weight:700}.yes{background:var(--dill);color:#17300a;font-weight:700}.no{background:#e2445c;color:#fff;font-weight:700}
+.row>*{margin:5px}.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#sky{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1}
+#app{min-height:100%;display:flex;flex-direction:column;padding:5vh 2.5vw 2vh;padding:clamp(34px,5vh,60px) clamp(16px,2.5vw,48px) clamp(12px,2vh,24px)}
+#moon,#stars{opacity:.13}.s-board main>.row:not(.fix){align-self:center;background:var(--deep);border-radius:18px;padding:6px 8px 6px 20px}
+.s-final .q .big,.s-end .q .big{font-size:2.3vw;font-size:clamp(20px,2.3vw,44px)}.s-final .bet,.s-end .bet{grid-gap:5px}.bet svg{width:44px}.s-end .bet div,.s-final .bet div{padding-block:2px}
+.tv{display:grid;grid-template-columns:minmax(0,24vw) minmax(0,1fr);grid-gap:2.4vw;grid-gap:clamp(16px,2.4vw,48px);align-items:center}
+.tv>.q,.tv>.setup{display:flex;flex-direction:column;justify-content:center}.tv>.q>*+*,.tv>.setup>*+*{margin-top:2vh!important}#app>*+*{margin-top:1.4vh}
+.slot{display:grid;grid-gap:10px;justify-items:center;align-self:center}
+#man{width:100%;max-height:58vh;display:block;border-radius:22px;border:6px solid var(--snow);background:#0f6b78}
+#man .cat,#man .head{transition:transform .2s;transform-box:fill-box;transform-origin:50% 100%}
+#man.m .head{animation:nod .7s infinite alternate}#man.c .cat{animation:hop .32s infinite alternate}#man.m .brow{transform:translateY(-6px)}#man.c .eye{transform:translate(6px,5px)}
+@keyframes nod{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}@keyframes hop{to{transform:translateY(-12px) rotate(-3deg)}}
+.tick{overflow:hidden;white-space:nowrap;background:var(--mand);color:#2a061a;border-radius:12px;font-weight:700;font-size:1.35vw;font-size:clamp(15px,1.35vw,24px);display:flex;align-items:center;margin-bottom:10px}
+.tick b{background:#e2445c;color:#fff;padding:7px 16px;z-index:1;flex:none}.tick span{padding:7px 0 7px 30px;animation:run 95s linear infinite}@keyframes run{to{transform:translateX(-100%)}}
+@media(max-width:900px){.tv{grid-template-columns:minmax(0,1fr);align-content:start}#man{width:auto;max-width:100%;height:24vh;border-width:4px}}
+.join{display:grid;grid-template-columns:auto minmax(0,1fr);grid-gap:28px;align-items:center;text-align:left}.qr{background:#fff;border-radius:18px;padding:6px;width:36vh;height:36vh}.qr svg,#bigqr svg{width:100%;height:100%;display:block}.how p{margin:0 0 12px;font-size:26px;font-size:1.9vw;font-size:clamp(17px,1.9vw,34px)}#net{color:var(--rose)}.edit div b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;font-size:1.5vw;font-size:clamp(16px,1.5vw,26px)}.edit p{margin:0}
+#bigqr{position:fixed;left:50%;top:50%;width:70vh;height:70vh;margin:-35vh 0 0 -35vh;background:#fff;border-radius:24px;padding:14px;z-index:9}#bigqr[hidden]{display:none}
+.phone #app{padding:44px 16px 24px}.ph{display:block;max-width:520px;width:100%;margin:0 auto;text-align:center}.ph>*{margin:0 0 14px}.ph h1{font-size:28px}.ph h2{font-size:15px;text-align:left;margin-bottom:6px}.ph input{width:100%;min-height:56px;border:0;border-radius:14px;padding:10px 16px;font-size:20px;background:var(--beet)}.ph input[type=range]{padding:0;accent-color:#ff8a1f}
+.ph button{display:block;width:100%;margin-bottom:10px;font-size:18px;min-height:52px}.ph .huge{min-height:72px;font-size:22px}.ph .thin{background:none;opacity:.6;font-size:14px;margin-top:20px}.ph .dim{opacity:.4}.ph button:disabled{opacity:.3}
+.ph .buzz{width:min(78vw,340px);height:min(78vw,340px);margin:10px auto 24px;border-radius:50%;background:#ff8a1f;color:#2a061a;font:800 34px/1.1 Unbounded,sans-serif;box-shadow:0 14px 0 #b9550a;user-select:none;-webkit-user-select:none;touch-action:none}.ph .buzz:active{transform:translateY(10px);box-shadow:0 4px 0 #b9550a}.ph .buzz:disabled{background:#6d1240;color:#fff4e6;box-shadow:none;font-size:22px}
+.who{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-gap:12px;align-items:center;background:var(--deep);border-radius:16px;padding:8px 14px;text-align:left;font-size:19px}.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:6px}.five button{padding:4px;font-size:16px;margin:0}.two{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}.two button{padding:6px;font-size:19px!important}
+.ph section{background:var(--deep);border-radius:20px;padding:14px}.ph section small{display:block;color:var(--rose);margin-bottom:8px}.ln{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;grid-gap:8px;align-items:center;text-align:left;margin-bottom:6px}.ln button{margin:0;padding:6px;font-size:16px;min-height:44px}.ln small{margin:0!important}.pk{background:var(--snow);color:var(--beet);border-radius:12px;padding:12px;font-size:20px;font-weight:700;margin:0 0 10px}.buzzn{font:800 52px/1 Unbounded,sans-serif;color:#ff8a1f}summary{padding:12px;cursor:pointer}
+#lights{position:fixed;top:0;left:0;width:100%;height:44px;pointer-events:none}
+#lights circle{animation:tw 2.4s infinite alternate}#lights circle:nth-of-type(2n){animation-delay:1.1s}
+@keyframes tw{to{opacity:.35}}
+header{display:flex;flex-wrap:wrap;grid-gap:8px 18px;align-items:center;justify-content:space-between}
+header h1{font-size:2.2vw;font-size:clamp(20px,2.2vw,36px)}header button{padding:8px 14px;font-size:15px}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;grid-gap:2.4vh;grid-gap:clamp(12px,2.4vh,30px)}
+.board{display:grid;grid-template-columns:minmax(0,2.3fr) repeat(5,minmax(0,1fr));grid-gap:.7vw;grid-gap:clamp(5px,.7vw,12px);flex:1}
+.board h2{font-size:1.55vw;font-size:clamp(15px,1.55vw,28px);display:flex;align-items:center;background:var(--snow);color:var(--beet);border-radius:14px;padding:8px 18px}
+.board button{font:800 2.4vw/1 Unbounded,Rubik,sans-serif;font:800 clamp(17px,2.4vw,44px)/1 Unbounded,Rubik,sans-serif;background:var(--beet);color:#ffd9b0;padding:6px 2px;box-shadow:inset 0 -5px 0 #4b0a2b}
+.board button:disabled{background:#2a061a99;color:transparent;box-shadow:none}
+.pl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-gap:.8vw;grid-gap:clamp(6px,.8vw,14px)}
+.pl button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-gap:0 10px;align-items:center;text-align:left;background:var(--deep);padding:6px 10px;border:3px solid transparent;position:relative}
+.pl svg{width:4.6vw;width:clamp(42px,4.6vw,84px);grid-row:1/3;display:block}
+.pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.3vw;font-size:clamp(14px,1.3vw,22px);align-self:end}
+.pl .num{font-size:1.8vw;font-size:clamp(16px,1.8vw,32px);align-self:start;color:#ffd9b0}.pl .neg{color:var(--rose)}
+.pl .turn{border-color:var(--rose)}.pl .hot{border-color:var(--mand);background:var(--beet);transform:translateY(-10px)}.pl .out{opacity:.4}
+.pl kbd{position:absolute;top:-10px;right:8px;background:var(--snow);color:var(--beet);border-radius:8px;padding:0 9px;font:700 15px/24px Rubik,sans-serif}
+.q{text-align:center;align-items:center}
+.q .big{font-size:3.7vw;font-size:clamp(23px,3.7vw,68px);max-width:24em;text-wrap:balance}.q .emo{font-size:8vw;font-size:clamp(40px,8vw,140px)}
+.q p{margin:0;font-size:1.8vw;font-size:clamp(17px,1.8vw,32px);color:var(--rose);max-width:40em}
+.ans{background:var(--snow);color:var(--beet);border-radius:22px;padding:2vw;padding:clamp(14px,2vw,34px);animation:pop .3s}
+.ans p{color:#5a3a45;margin-top:8px}@keyframes pop{from{transform:scale(.85)}}
+.cd{font:800 5vw/1 Unbounded,sans-serif;font:800 clamp(34px,5vw,90px)/1 Unbounded,sans-serif;color:var(--mand)}
+.q .row button,.setup .row button{font-size:1.5vw;font-size:clamp(16px,1.5vw,26px)}
+.setup{align-items:center;text-align:center}.setup h1{font-size:6vw;font-size:clamp(34px,6vw,104px)}.setup>p{margin:0;max-width:44em;font-size:1.4vw;font-size:clamp(16px,1.4vw,24px)}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));grid-gap:10px;width:100%;max-width:1100px}
+.edit div{display:flex;grid-gap:8px;align-items:center;background:var(--deep);border-radius:16px;padding:8px}
+.edit svg{width:58px;flex:none}.edit input,.bet input{width:100%;min-height:44px;background:var(--beet);border:0;border-radius:10px;padding:8px 12px;font-size:18px}
+.edit button{padding:0;width:44px;flex:none;background:none;font-size:24px}
+.bet{display:grid;grid-gap:8px;width:min(100%,760px)}.bet div{display:grid;grid-template-columns:56px minmax(0,1.4fr) minmax(0,1fr);grid-gap:12px;align-items:center;text-align:left;background:var(--deep);border-radius:16px;padding:6px 14px;font-size:1.5vw;font-size:clamp(16px,1.5vw,24px)}.bet small{display:block;color:var(--rose);font-size:14px}.bet .row{flex-wrap:nowrap;grid-gap:6px}.bet .row button{padding:6px 12px;font-size:16px;opacity:.5}.bet .row .on{opacity:1}
+.fix{background:var(--snow);color:var(--beet);border-radius:16px;padding:10px}.fix button{color:var(--snow)}
+.snow i{position:fixed;top:-20px;width:12px;height:12px;border-radius:3px;animation:fall 5s linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media(max-width:760px){.board{grid-template-columns:repeat(5,minmax(0,1fr))}.board h2{grid-column:1/-1;padding:7px 12px}.pl{grid-template-columns:repeat(2,minmax(0,1fr))}main{justify-content:flex-start}}
+</style>
+<svg id="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#2d0620"/><stop offset="1" stop-color="#9b2350"/></linearGradient>
+<g id="hut"><path d="M0 0h130v-62H0z" fill="#f5dcd6"/><path d="M95 0h35v-62H95z" fill="#d9aab0"/><path d="M-18-58Q65-150 148-58Z" fill="#8a4a35"/><path d="M-18-62Q65-160 148-62Q120-78 100-74T60-80T18-72T-18-62Z" fill="#fff4e6"/><path d="M20-42h26v24H20z" fill="#ffb04a"/><path d="M33-42v24M20-30h26" stroke="#8a4a35" stroke-width="3"/><path d="M62 0v-44h24V0z" fill="#6d1240"/></g></defs>
+<path d="M0 0h1600v900H0z" fill="url(#g)"/><g id="moon"><circle cx="1330" cy="170" r="74" fill="#ffe3c2"/><circle cx="1304" cy="156" r="66" fill="#fff4e6"/></g>
+<g id="stars" fill="#fff4e6"></g>
+<path d="M0 690Q260 590 560 670T1100 640T1600 660V900H0z" fill="#7d2850"/>
+<path d="M0 760Q330 660 720 750T1600 710V900H0z" fill="#c9798f"/>
+<use href="#hut" x="180" y="742"/><use href="#hut" x="1230" y="752"/><use href="#hut" transform="translate(760 762) scale(.8)"/>
+<path d="M0 820Q400 740 860 810T1600 780V900H0z" fill="#f1cdd0"/></svg>
+<svg id="lights" aria-hidden="true"></svg>
+<div id="app"><main class="setup"><h1>Кумівська гра</h1><p>Накриваємо на стіл…</p></main></div>
+<div class="snow" id="conf" aria-hidden="true"></div><div id="bigqr" hidden></div>
+<script src="mqtt.min.js"></script><script src="qrcode.js"></script><script>var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+var __objRest = (source, exclude) => {
+  var target = {};
+  for (var prop in source)
+    if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+      target[prop] = source[prop];
+  if (source != null && __getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(source)) {
+      if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+        target[prop] = source[prop];
+    }
+  return target;
+};
+var _a, _b;
+{
+  let hush2 = function() {
+    turnNo++;
+    pend = null;
+    const o = src;
+    src = null;
+    try {
+      o && o.stop();
+    } catch (e) {
+    }
+    talk("");
+  }, runPhone2 = function() {
+    document.body.classList.add("phone");
+    let me = "", name = "", st = null, last = 0, sig = "", draft = {}, peek = false, bet = null, sent = "";
+    try {
+      me = localStorage.getItem("kum-me") || "";
+      name = localStorage.getItem("kum-name") || "";
+    } catch (e) {
+    }
+    if (!me) {
+      me = Array.from(crypto.getRandomValues(new Uint8Array(8)), (v) => (v % 36).toString(36)).join("") + Date.now().toString(36);
+      try {
+        localStorage.setItem("kum-me", me);
+      } catch (e) {
+      }
+    }
+    let joined = false;
+    const L = net(PHONE, "ph", (m) => {
+      const f = !st;
+      st = m;
+      last = Date.now();
+      paint(f);
+    });
+    const tx = (a, o) => L.send(Object.assign({ p: me, name: joined ? name : "", a, w: st && Date.now() - last < 9e3 ? 0 : 1 }, o || {}));
+    const b = (a, t, c = "", x = "", y = "") => '<button data-t="'.concat(a, '" data-x="').concat(x, '" data-y="').concat(y, '" class="').concat(c, '">').concat(t, "</button>");
+    const paint = (force) => {
+      const i = st ? st.players.findIndex((p) => p.pid === me) : -1, on = Date.now() - last < 11e3;
+      const g = JSON.stringify([joined, on, i, peek, bet, sent, st && __spreadProps(__spreadValues({}, st), { f: st.f && __spreadProps(__spreadValues({}, st.f), { ans: st.f.step === 2 ? st.f.ans : 0, bet: st.f.step ? st.f.bet : 0, done: 0 }) })]);
+      if (!force && g === sig) return;
+      sig = g;
+      const act = document.activeElement, fid = act && act.id;
+      let h = "";
+      if (!joined) h = '<h1>Кумівська гра</h1><p>Впиши ім’я, з яким не соромно програти.</p><input id="nm" maxlength="18" placeholder="Твоє ім’я" autocomplete="off" value="'.concat(esc(draft.nm != null ? draft.nm : name), '">').concat(b("join", "Я в грі!", "go huge"));
+      else if (!st || !on) h = "<h1>Шукаю телевізор…</h1><p>Перевір, чи гра відкрита на телевізорі. Кнопка зв’яжеться сама.</p>";
+      else if (i < 0) h = st.players.length >= 8 ? "<h1>Місць немає</h1><p>Уже вісім гравців. Наливай і вболівай!</p>" : "<h1>Заходимо…</h1><p>Якщо гра у фіналі, зачекай на наступну.</p>";
+      else {
+        const P = st.players[i], host = st.host === me, my = st.turn === i, nm = (k) => esc((st.players[k] || {}).name || ""), H = st.players.find((p) => p.pid === st.host);
+        let m = "", ctl = "";
+        if (st.screen === "setup") {
+          m = "<h1>Ти в грі, ".concat(nm(i), "!</h1><p>").concat(host ? "Ти ведучий: керуєш грою й вирішуєш, хто правий. Зловживай обережно." : "Чекаємо, поки " + esc(H ? H.name : "ведучий") + " почне гру.", "</p><p>").concat(st.players.map((p) => esc(p.name)).join(", "), "</p>");
+          if (host) ctl = b("start", "Усі тут, поїхали!", "go huge");
+        } else if (st.screen === "board") {
+          if (my || host) m = "<h1>".concat(my ? "Обирай питання!" : "Обирає " + nm(st.turn), "</h1>").concat(R[st.round].map((c, x) => "<h2>".concat(c[0], '</h2><div class="five">').concat([0, 1, 2, 3, 4].map((y) => '<button data-t="open" data-x="'.concat(x, '" data-y="').concat(y, '" ').concat(st.used["".concat(st.round, "-").concat(x, "-").concat(y)] ? "disabled" : "", ">").concat(val(st.round, y), "</button>")).join(""), "</div>")).join(""));
+          else m = "<h1>Обирає ".concat(nm(st.turn), "</h1><p>Дивись у телевізор і розминай палець.</p>");
+          if (host) ctl = b("next", st.round ? "До фіналу" : "До другого раунду") + b("undo", "Скасувати хід") + b("mute", st.mute ? "Увімкнути диктора" : "Заткнути диктора") + '<details id="fx"><summary>Виправити рахунок</summary>'.concat(st.players.map((p, k) => '<div class="ln"><span>'.concat(esc(p.name), ": ").concat(p.score, "</span>").concat(b("adj", "−100", "", k, -1)).concat(b("adj", "+100", "", k, 1), "</div>")).join(""), "</details>");
+        } else if (st.screen === "q") {
+          const c = R[st.cur.r][st.cur.i], q = c[st.cur.j + 1], task = st.cur.r === 1 && st.cur.i === 5;
+          if (st.shown) {
+            m = "<h1>".concat(q[1] || "Оплески!", "</h1><p>").concat(st.msg || "", "</p>");
+            if (host || my) ctl = b("back", "До табла", "go huge");
+          } else if (st.t) {
+            m = my ? '<h1>Кому підкласти свиню?</h1><div class="col">'.concat(st.players.map((p, k) => k === i ? "" : b("give", esc(p.name), "go", k)).join(""), "</div>") : "<h1>Кіт у мішку!</h1><p>".concat(nm(st.turn), " обирає жертву. Зроби невинне обличчя.</p>");
+            if (host) ctl = b("show", "Пропустити питання");
+          } else if (st.buzz != null) {
+            m = st.buzz === i ? "<h1>".concat(task ? "Твій вихід, зірко!" : "Відповідай уголос!", "</h1><p>").concat(q[0], "</p>") : "<h1>".concat(task ? "Виступає" : "Відповідає", " ").concat(nm(st.buzz), "</h1><p>Підказувати заборонено. Ржати дозволено.</p>");
+            if (host) ctl = (task ? b("t30", "Запустити 30 секунд") : peek ? '<p class="pk">'.concat(q[1], "</p>") : b("peek", "Підглянути відповідь")) + '<div class="two">'.concat(b("yes", task ? "Зала в захваті" : "Правильно", "yes huge")).concat(b("no", task ? "П’є узвар" : "Неправильно", "no huge"), "</div>");
+          } else {
+            const o = (st.out || []).includes(i);
+            m = '<button data-t="buzz" class="buzz" '.concat(o ? "disabled" : "", ">").concat(o ? "Ти вже все сказав" : "ТИСНИ!", "</button>");
+            if (host) ctl = b("show", "Ніхто не знає") + b("again", "Повторити питання") + (q[3] ? b("play", "Зіграти мелодію") : "");
+          }
+        } else if (st.screen === "final") {
+          const f = st.f, mx = P.score > 0 ? P.score : 500;
+          if (f.step === 0) {
+            if (bet == null) bet = Math.min(100, mx);
+            m = "<h1>Твоя ставка</h1><p>".concat(FIN[0], '</p><p class="buzzn">').concat(bet, '</p><input id="rg" type="range" min="0" max="').concat(mx, '" step="').concat(mx > 3e3 ? 100 : 50, '" value="').concat(bet, '" aria-label="Ставка">').concat(b("bet", sent === "b" + bet ? "Ставку прийнято" : "Поставити", "go huge")).concat(b("all", "Усе, бляха!"));
+            if (host) ctl = b("fq", "Усі поставили, далі");
+          } else if (f.step === 1) {
+            m = "<h1>Твоя відповідь</h1><p>".concat(FIN[1], '</p><input id="an" maxlength="50" autocomplete="off" placeholder="Пиши й не гугли" value="').concat(esc(draft.an || ""), '">').concat(b("ans", sent && sent === "a" + draft.an ? "Відправлено" : "Відправити", "go huge"));
+            if (host) ctl = b("freveal", "Показати відповідь");
+          } else {
+            m = "<h1>".concat(FIN[2], "</h1>");
+            if (host) ctl = "<p>Хто вгадав?</p>" + st.players.map((p, k) => '<div class="ln"><span>'.concat(esc(p.name), "<small>").concat(esc((f.ans || [])[k] || "мовчить"), "</small></span>").concat(b("fok", "Так", "yes" + (f.ok[k] === true ? "" : " dim"), k)).concat(b("fno", "Ні", "no" + (f.ok[k] === false ? "" : " dim"), k), "</div>")).join("") + (st.players.every((p, k) => f.ok[k] === true || f.ok[k] === false) ? b("win", "Оголосити переможця", "go huge") : "");
+          }
+        } else {
+          const pl = st.players.filter((p) => p.score > P.score).length + 1;
+          m = "<h1>".concat(pl === 1 ? "Перемога, бляха!" : "Ти на місці №" + pl, "</h1><p>").concat(pl === 1 ? "Торт твій." : "Посуд сам себе не помиє.", "</p>");
+          if (host) ctl = b("reset", "Зіграти ще раз", "go huge");
+        }
+        h = '<div class="who">'.concat(av(P.av), "<b>").concat(nm(i), '</b><span class="num">').concat(P.score, "</span></div>").concat(m).concat(ctl ? "<section>".concat(host ? "<small>Пульт ведучого</small>" : "").concat(ctl, "</section>") : "").concat(!host ? b("lead", "Стати ведучим (якщо ведучий зник)", "thin") : "");
+      }
+      const op = $("#fx") && $("#fx").open;
+      $("#app").innerHTML = '<div class="ph">' + h + "</div>";
+      if (op && $("#fx")) $("#fx").open = true;
+      if (fid && $("#" + fid)) {
+        const e = $("#" + fid);
+        e.focus();
+        try {
+          e.setSelectionRange(99, 99);
+        } catch (x) {
+        }
+      }
+    };
+    const run = (a, x, y) => {
+      if (a === "join") {
+        const v = (draft.nm != null ? draft.nm : name).trim();
+        if (!v) return;
+        name = v;
+        joined = true;
+        try {
+          localStorage.setItem("kum-name", v);
+        } catch (e) {
+        }
+        tx("hi");
+        try {
+          navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {
+          });
+        } catch (e) {
+        }
+        return paint(true);
+      }
+      if (a === "peek") {
+        peek = true;
+        return paint();
+      }
+      if (a === "all") {
+        const p = st.players.find((p2) => p2.pid === me);
+        bet = p.score > 0 ? p.score : 500;
+        return paint();
+      }
+      if (a === "bet") {
+        sent = "b" + bet;
+        tx("bet", { x: bet });
+        return paint();
+      }
+      if (a === "ans") {
+        sent = "a" + (draft.an || "");
+        tx("ans", { s: draft.an || "" });
+        return paint();
+      }
+      peek = false;
+      if (a === "buzz" && navigator.vibrate) try {
+        navigator.vibrate(60);
+      } catch (e) {
+      }
+      if (a === "reset") {
+        bet = null;
+        sent = "";
+        draft = {};
+      }
+      tx(a, { x: +x || 0, y: +y || 0 });
+    };
+    let dn = 0;
+    document.addEventListener("pointerdown", (e) => {
+      const t = e.target.closest(".buzz");
+      if (t && !t.disabled) {
+        dn = Date.now();
+        run("buzz");
+      }
+    });
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-t]");
+      if (!t || t.disabled) return;
+      if (t.dataset.t === "buzz" && Date.now() - dn < 900) return;
+      run(t.dataset.t, t.dataset.x, t.dataset.y);
+    });
+    document.addEventListener("input", (e) => {
+      if (e.target.id === "rg") {
+        bet = +e.target.value;
+        const n = $(".buzzn");
+        if (n) n.textContent = bet;
+      } else draft[e.target.id] = e.target.value;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.id === "nm") run("join");
+      if (e.key === "Enter" && e.target.id === "an") run("ans");
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && joined) tx("hi");
+    });
+    setInterval(() => {
+      if (joined) tx("hi");
+      paint();
+    }, 4e3);
+    paint(true);
+  };
+  var hush = hush2, runPhone = runPhone2;
+  const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const R = [
+    [
+      [
+        "Стіл, від якого тріщить",
+        ["Його ріжуть тазиком, «щоб усім вистачило». 4 січня ним уже погрожують дітям", "Олів’є", "А 6-го ним можна клеїти шпалери"],
+        ["1 січня. У роті наче коти насрали. Який напій із банки раптом дорожчий за шампанське?", "Розсіл", "Хто випив останній, той мудак. Це конституція"],
+        ["Тремтить, як твоя дупа перед податковою. Але це їжа. Що це?", "Холодець"],
+        ["Один шматок «шуби» — і біла сорочка пішла в сраку. Який овоч винен?", "Буряк", "Сорочка тепер «для дачі»"],
+        ["Який птах жив собі в олів’є у ХІХ столітті, поки хтось не сказав: «Та ну його на хрін, кидай ковбасу»?", "Рябчик", "Ковбасу легше вполювати: вона не літає"]
+      ],
+      [
+        "Кіно очима кума",
+        ["Батьки року просрали дитину. А через рік — ту саму дитину ще раз. Соцслужби? Та на хрін", "«Сам удома»", "Зате бандитам влетіло за всіх"],
+        ["Зеленого мудака бісить, що сусіди святкують. По суті, це ти о другій ночі", "«Ґрінч»"],
+        ["Дев’ять мужиків три фільми пхаються викидати ювелірку. А орли, бляха, могли просто довезти", "«Володар перснів»"],
+        ["Вона лежить на дверях, він дубіє у воді. Там було місце на двох, курва!", "«Титанік»", "Роза, ми все бачили"],
+        ["Київ. Мужик просрав гроші, набрехав, що багатий, посватався до двох і залишився з дулею", "«За двома зайцями»", "Він же — половина анкет у Тіндері"]
+      ],
+      [
+        "Польська підступна",
+        ["Яке польське слово — це кома, крапка, радість, біль і повний відгук про ремонт?", "Kurwa", "Універсальна мова будівництва"],
+        ["Сусід-поляк скаржиться: «Pukałem do drzwi pół godziny!» Що він там, бляха, робив?", "Стукав у двері", "А ти вже відчинив вікно"],
+        ["П’яного кума поляки поклали на «dywan». Де він прокинеться?", "На підлозі, на килимі", "Диван — це kanapa. Кумові однаково"],
+        ["Ти впевнено замовив «czaszkę kawy». Чому бариста відступає до дверей?", "Ти попросив череп кави", "Чашка — filiżanka"],
+        ["Чому поляку в Празі краще не питати: «Szukam hotelu»?", "Чеською šukat — це «трахати»", "Готель шкода. Він нічого не зробив"]
+      ],
+      [
+        "Прислів’я від юриста",
+        ["«Висадка літньої пасажирки підвищила енергоефективність гужового транспорту»", "Баба з воза — кобилі легше"],
+        ["«Утримання від контакту з біовідходами запобігає погіршенню якості повітря»", "Не чіпай лайно — не смердітиме", "Найкраща порада щодо коментарів у фейсбуці"],
+        ["«Виробництво кондитерських виробів із продуктів життєдіяльності технологічно неможливе»", "З лайна цукерку не зробиш", "Але дехто з керівництва досі намагається"],
+        ["«Низьку якість хореографії виконавець пояснює особливостями чоловічої анатомії»", "Поганому танцюристу яйця заважають"],
+        ["«Суб’єкт планує водночас спожити морепродукт і зайняти сидяче положення на гострому корені»", "І рибку з’їсти, і на хрін сісти", "Девіз кожного замовника"]
+      ],
+      [
+        "Мелодія з мікрохвильовки",
+        ["Що дзвенить у голові 1 січня, крім совісті?", "Jingle Bells", "", "jingle"],
+        ["Мікрохвильовка співає краще за кума. Що саме?", "«Щедрик»", "Леонтович такого не заслужив", "shche"],
+        ["Усі знають один рядок, але горлають так, наче автори", "We Wish You a Merry Christmas", "", "wish"],
+        ["Що заспівати сусідам, щоб вони нарешті заткнулися?", "«Тиха ніч»", "Не допоможе. Але ви хоча б спробували", "silent"],
+        ["Гімн клубу, до якого нас приймають довше, ніж кум віддає борг", "Європейський Союз", "«Ода до радості» Бетховена. Кум досі «на тому тижні»", "ode"]
+      ],
+      [
+        "Правда чи кум набрехав",
+        ["Вомбати серуть кубиками", "Правда", "Справжній «Тетріс», якого ми не просили"],
+        ["У різдвяних вертепах Каталонії ховають фігурку мужика, який сере", "Правда", "Його звуть каґанер. Каталонці ще повернуться у другому раунді"],
+        ["У Фінляндії тебе оштрафують, якщо розбудиш сусіда 1 січня до обіду", "Кум набрехав", "А шкода, бляха. Закон був би святий"],
+        ["Той оселедець, що під шубою, за життя спілкувався з друзями пердінням", "Правда", "Учені отримали за це Шнобелівську премію 2004 року. Точно як кум після гороху"],
+        ["Астронавти «Аполлона-10» летіли біля Місяця й з’ясовували, чиє лайно плаває в кабіні", "Правда", "Є в розшифровках NASA. Ніхто не зізнався"]
+      ]
+    ],
+    [
+      [
+        "Батьківські цитати",
+        ["Закінчи мамине: «Не чіпай, бляха, це…»", "«…на Новий рік!»", "Ти голодний із 28 грудня"],
+        ["Закінчи татове: «Двері зачини! Ми що…»", "«…вулицю опалюємо?!»"],
+        ["Закінчи татове: «Тримай рівно! У тебе що, руки…»", "«…з дупи ростуть?!»", "Ти просто тримав ліхтарик"],
+        ["Закінчи мамине на 120 децибелів: «Я НЕ КРИЧУ, Я…»", "«…ТАК РОЗМОВЛЯЮ!»"],
+        ["— Мамо, її там нема! — «А якщо я зараз прийду і…»", "«…знайду?!»", "І знайде, зараза. На тому самому місці"]
+      ],
+      [
+        "Діалект без субтитрів",
+        ["Львів’янин після трьох чарок каже: «Я ровером». Що в нього треба відібрати?", "Велосипед"],
+        ["Що треба повернути бабусі, інакше в неї ти більше ні хріна не отримаєш: слоїк. Що це?", "Скляна банка", "Кришку теж. Вона рахує"],
+        ["На Закарпатті кличуть «на вихідні, відпочити», а там крумплі. Що ти копатимеш до ночі?", "Картоплю", "Відпочив, курва"],
+        ["Галицький дід кричить: «Підніми ґузицю та йди робити!» Що саме піднімати?", "Дупу"],
+        ["Кума поклали на бамбетель. Де шукати тіло?", "На розкладній дерев’яній лаві-ліжку", "Звучить як діагноз, спиться так само"]
+      ],
+      [
+        "Опис від інопланетянина",
+        ["Жере, спить, сере в коробку й дивиться на тебе як на лайно. А ти сюсюкаєш", "Кіт", "Діти теж зараховуються, якщо коробка є"],
+        ["Відчинив. Ні хріна нема. Зачинив. Через п’ять хвилин перевірив, чи не з’явилося", "Холодильник"],
+        ["Сідаєш на п’ять хвилин у справі, встаєш через сорок і не відчуваєш ніг", "Унітаз", "Телефон — найкраще проносне для вільного часу"],
+        ["Меблі для одягу, який уже засраний для шафи, але ще норм для АТБ", "Стілець"],
+        ["Відчиняєш у бабусі бляшанку данського печива. А там, курва… що?", "Нитки, голки та ґудзики", "Перша зрада в житті"]
+      ],
+      [
+        "Мелодія, частина друга",
+        ["Під цю музику кум востаннє був вільною людиною", "Весільний хор Ваґнера", "Зараховуємо й «весільний марш», і «тікай, дурню»", "wed"],
+        ["Ноги вище голови, труси на весь Париж. Що танцюємо?", "Канкан", "«Пекельний галоп» Оффенбаха. Просимо не повторювати, тут старі коліна", "cancan"],
+        ["«Ваш дзвінок дуже важливий для нас». Та ні хріна він не важливий! Що грає вже сорок хвилин?", "«До Елізи»", "Бетховен. Еліза теж не взяла слухавку", "elise"],
+        ["Третя ночі. Ти крадешся до холодильника, а підлога рипить, зараза. Що грає?", "«У печері гірського короля»", "Едвард Ґріґ", "king"],
+        ["Кум так набрався, що зіграв це ЗАДОМ НАПЕРЕД. Що це було?", "Happy Birthday", "Хто не вгадав, той теж уже набрався", "bday"]
+      ],
+      [
+        "Дивні свята світу",
+        ["У якій країні під бій годинника пхають у рота 12 виноградин і намагаються не здохнути?", "В Іспанії", "Ми теж їмо виноград, тільки рідкий"],
+        ["Італієць на Новий рік лишився в самих трусах. Якого вони мають бути кольору, щоб щастило?", "Червоного", "Дядько Валера в сімейних у клітинку — теж щастя, але інше"],
+        ["Опівночі колумбієць, як скажений, бігає вулицею з порожньою валізою. На хріна?", "Щоб рік був повний подорожей", "Наші бігають із повною: там закрутки"],
+        ["Фінський Дід Мороз — Йоулупуккі, дослівно «різдвяний…» хто? Підказка: так ти записав у телефоні колишнього", "Козел", "Офіційно. На державному рівні"],
+        ["Каталонські діти лупцюють поліно палицями й співають йому, щоб воно… що зробило?", "Насрало подарунків", "Його звуть Каґа-Тіо, дослівно «поліно-срун». А ви боялися Діда Мороза"]
+      ],
+      [
+        "Виконай або пий узвар",
+        ["Покажи кума, який о четвертій ранку «тихо» заходить додому, щоб жінка не почула", ""],
+        ["Скажи тост голосом прогнозу погоди. Слово «бляха» — рівно тричі", ""],
+        ["За 30 секунд продай нам мандаринову шкірку як квартиру: «Без ремонту, зате, курва, з характером!»", ""],
+        ["Проспівай «Щедрик» голосом кота, якому наступили на яйця", ""],
+        ["30 секунд лай сусіда праворуч без жодного матюка. Зразок: «Ти ж мій недоварений вареник!»", ""]
+      ]
+    ]
+  ];
+  const FIN = ["Найвідоміший лист, де послали в сраку", "Козаки регочуть до сліз і пишуть султанові, куди саме йому піти. Хто намалював цю картину?", "Ілля Ріпин", "«Запорожці пишуть листа турецькому султану». Художник народився в Чугуєві на Харківщині, тож у темі розбирався"];
+  const YES = ["О, а ти не такий дурний, як у паспорті!", "Красава, бляха!", "Мама може нарешті пишатися", "Нічого собі! Хто підказав, зізнавайся", "Мозок увімкнувся. Усі в шоці, мозок теж", "Геній! Шкода, що за це не платять"];
+  const NO = ["Впевнено, гучно і повна фігня", "Мимо, бляха!", "Кум би краще відповів. А кум спить", "Гарна спроба. Ні, брешу, хрінова", "Це було настільки не те, що аж красиво", "Сідай, два. І більше йому не наливайте"];
+  const M = {
+    jingle: [210, "E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 E4 1 D4 1 D4 1 E4 1 D4 2 G4 2"],
+    shche: [170, "A#4 1 A4 .5 A#4 .5 G4 1 ".repeat(6)],
+    wish: [170, "D4 1 G4 1 G4 .5 A4 .5 G4 .5 F#4 .5 E4 1 E4 1 E4 1 A4 1 A4 .5 B4 .5 A4 .5 G4 .5 F#4 1 D4 1 D4 1 B4 1 B4 .5 C5 .5 B4 .5 A4 .5 G4 1 E4 1 D4 .5 D4 .5 E4 1 A4 1 F#4 1 G4 2"],
+    silent: [120, "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3"],
+    ode: [150, "E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 E4 1.5 D4 .5 D4 2"],
+    elise: [130, "E5 .5 D#5 .5 E5 .5 D#5 .5 E5 .5 B4 .5 D5 .5 C5 .5 A4 1.5 C4 .5 E4 .5 A4 .5 B4 1.5 E4 .5 G#4 .5 B4 .5 C5 2"],
+    wed: [90, "G4 1 C5 .75 C5 .25 C5 2 G4 1 D5 .75 B4 .25 C5 2 G4 1 C5 .75 F5 .25 F5 1 E5 .75 D5 .25 C5 1 B4 .75 C5 .25 D5 2"],
+    cancan: [230, "C4 2 D4 .5 F4 .5 E4 .5 D4 .5 G4 1 G4 1 G4 .5 A4 .5 E4 .5 F4 .5 D4 1 D4 1 D4 .5 F4 .5 E4 .5 D4 .5 C4 .5 C5 .5 B4 .5 A4 .5 G4 .5 F4 .5 E4 .5 D4 .5 C4 2 D4 .5 F4 .5 E4 .5 D4 .5 G4 1 G4 1 G4 .5 A4 .5 E4 .5 F4 .5 D4 1 D4 1 D4 .5 F4 .5 E4 .5 D4 .5 C4 .5 G4 .5 D4 .5 E4 .5 C4 2"],
+    king: [130, "B3 .5 C#4 .5 D4 .5 E4 .5 F#4 .5 D4 .5 F#4 1 F4 .5 C#4 .5 F4 1 E4 .5 C4 .5 E4 1 B3 .5 C#4 .5 D4 .5 E4 .5 F#4 .5 D4 .5 F#4 .5 B4 .5 A4 .5 F#4 .5 D4 .5 F#4 .5 A4 2 ".repeat(2), 1.35],
+    bday: [140, "G4 .75 G4 .25 A4 1 G4 1 C5 1 B4 2 G4 .75 G4 .25 A4 1 G4 1 D5 1 C5 2 G4 .75 G4 .25 G5 1 E5 1 C5 1 B4 1 A4 2 F5 .75 F5 .25 E5 1 C5 1 D5 1 C5 2", 1, 1]
+  };
+  let ac, live = [];
+  const stop = () => {
+    live.forEach((o) => {
+      try {
+        o.stop();
+      } catch (e) {
+      }
+    });
+    live = [];
+    hush2();
+  };
+  const tone = (f, t, d, type = "triangle", v = 0.25) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(1e-3, t + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + d + 0.02);
+    live.push(o);
+  };
+  const snd = (fn) => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      fn(ac.currentTime + 0.05);
+    } catch (e) {
+    }
+  };
+  const hz = (n) => {
+    const m = n.match(/([A-G]#?)(\d)/);
+    return 440 * 2 ** (("C C# D D# E F F# G G# A A# B".split(" ").indexOf(m[1]) - 9) / 12 + +m[2] - 4);
+  };
+  const tune = (k) => {
+    stop();
+    snd((t) => {
+      const [b, s, acc, rev] = M[k], a = s.trim().split(/\s+/);
+      let n = [];
+      for (let i = 0; i < a.length; i += 2) n.push([a[i], +a[i + 1]]);
+      if (rev) n.reverse();
+      n.forEach(([p, d], i) => {
+        const len = d * 60 / b / (1 + ((acc || 1) - 1) * i / n.length * 2);
+        tone(hz(p), t, len * 1.05);
+        tone(hz(p) * 2, t, len * 0.5, "square", 0.03);
+        t += len;
+      });
+    });
+  };
+  const fx = { buzz: () => snd((t) => {
+    tone(660, t, 0.12, "square", 0.15);
+    tone(990, t + 0.1, 0.25, "square", 0.15);
+  }), ok: () => snd((t) => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.35))), bad: () => snd((t) => [330, 311, 294, 220].forEach((f, i) => tone(f, t + i * 0.2, i > 2 ? 0.8 : 0.22, "sawtooth", 0.12))), end: () => snd((t) => [0, 0.18, 0.36].forEach((d) => tone(200, t + d, 0.14, "square", 0.15))), cat: () => snd((t) => [600, 900, 760, 480].forEach((f, i) => tone(f, t + i * 0.11, 0.2))) };
+  const CUT = { "a-0-0-0": [0, 33062], "a-0-0-1": [33062, 46437], "a-0-0-2": [79499, 9657], "a-0-0-3": [89156, 31599], "a-0-0-4": [120755, 36615], "a-0-1-0": [157370, 33898], "a-0-1-1": [191268, 8403], "a-0-1-2": [199671, 15299], "a-0-1-3": [214970, 29092], "a-0-1-4": [244062, 42466], "a-0-2-0": [286528, 30764], "a-0-2-1": [317292, 30137], "a-0-2-2": [347429, 52497], "a-0-2-3": [399926, 34107], "a-0-2-4": [434033, 56259], "a-0-3-0": [490292, 25748], "a-0-3-1": [516040, 57513], "a-0-3-2": [573553, 49572], "a-0-3-3": [623125, 30346], "a-0-3-4": [653471, 45183], "a-0-4-0": [698654, 14672], "a-0-4-1": [713326, 30973], "a-0-4-2": [744299, 19479], "a-0-4-3": [763778, 39332], "a-0-4-4": [803110, 58976], "a-0-5-0": [862086, 37033], "a-0-5-1": [899119, 52079], "a-0-5-2": [951198, 46019], "a-0-5-3": [997217, 73813], "a-0-5-4": [1071030, 43093], "a-1-0-0": [1114123, 43511], "a-1-0-1": [1157634, 18016], "a-1-0-2": [1175650, 32017], "a-1-0-3": [1207667, 13418], "a-1-0-4": [1221085, 48736], "a-1-1-0": [1269821, 11746], "a-1-1-1": [1281567, 35779], "a-1-1-2": [1317346, 23658], "a-1-1-3": [1341004, 8821], "a-1-1-4": [1349825, 52497], "a-1-2-0": [1402322, 39959], "a-1-2-1": [1442281, 11537], "a-1-2-2": [1453818, 42048], "a-1-2-3": [1495866, 15508], "a-1-2-4": [1511374, 44347], "a-1-3-0": [1555721, 56677], "a-1-3-1": [1612398, 59603], "a-1-3-2": [1672001, 44556], "a-1-3-3": [1716557, 30973], "a-1-3-4": [1747530, 41630], "a-1-4-0": [1789160, 39959], "a-1-4-1": [1829119, 54587], "a-1-4-2": [1883706, 51035], "a-1-4-3": [1934741, 35570], "a-1-4-4": [1970311, 69007], "cat-0": [2039318, 40795], "cat-1": [2080113, 32853], "f-0": [2112966, 80292], "f-1": [2193258, 96383], "f-2": [2289641, 98264], "hello-0": [2387905, 99936], "hello-1": [2487841, 98264], "n-0": [2586105, 19270], "n-1": [2605375, 19061], "n-2": [2624436, 27838], "n-3": [2652274, 25330], "n-4": [2677604, 24912], "n-5": [2702516, 25330], "none-0": [2727846, 29301], "ny": [2757147, 114146], "q-0-0-0": [2871293, 61693], "q-0-0-1": [2932986, 69634], "q-0-0-2": [3002620, 52706], "q-0-0-3": [3055326, 60021], "q-0-0-4": [3115347, 75276], "q-0-1-0": [3190623, 68798], "q-0-1-1": [3259421, 56468], "q-0-1-2": [3315889, 63155], "q-0-1-3": [3379044, 65036], "q-0-1-4": [3444080, 63991], "q-0-2-0": [3508071, 61901], "q-0-2-1": [3569972, 57095], "q-0-2-2": [3627067, 42884], "q-0-2-3": [3669951, 44974], "q-0-2-4": [3714925, 33271], "q-0-3-0": [3748196, 50617], "q-0-3-1": [3798813, 49154], "q-0-3-2": [3847967, 52497], "q-0-3-3": [3900464, 56886], "q-0-3-4": [3957350, 59185], "q-0-4-0": [4016535, 35361], "q-0-4-1": [4051896, 37451], "q-0-4-2": [4089347, 41630], "q-0-4-3": [4130977, 42257], "q-0-4-4": [4173234, 42884], "q-0-5-0": [4216118, 17389], "q-0-5-1": [4233507, 47691], "q-0-5-2": [4281198, 60439], "q-0-5-3": [4341637, 48318], "q-0-5-4": [4389955, 63782], "q-1-0-0": [4453737, 31599], "q-1-0-1": [4485336, 33271], "q-1-0-2": [4518607, 38914], "q-1-0-3": [4557521, 39959], "q-1-0-4": [4597480, 39541], "q-1-1-0": [4637021, 50617], "q-1-1-1": [4687638, 59185], "q-1-1-2": [4746823, 61275], "q-1-1-3": [4808098, 56259], "q-1-1-4": [4864357, 33062], "q-1-2-0": [4897419, 57722], "q-1-2-1": [4955141, 62946], "q-1-2-2": [5018087, 60021], "q-1-2-3": [5078108, 47482], "q-1-2-4": [5125590, 59394], "q-1-3-0": [5184984, 31390], "q-1-3-1": [5216374, 45392], "q-1-3-2": [5261766, 63155], "q-1-3-3": [5324921, 61693], "q-1-3-4": [5386614, 43302], "q-1-4-0": [5429916, 57513], "q-1-4-1": [5487429, 69216], "q-1-4-2": [5556645, 63991], "q-1-4-3": [5620636, 79247], "q-1-4-4": [5699883, 56259], "q-1-5-0": [5756142, 50826], "q-1-5-1": [5806968, 45601], "q-1-5-2": [5852569, 65872], "q-1-5-3": [5918441, 42884], "q-1-5-4": [5961325, 68589], "round2": [6029914, 53542], "time-0": [6083456, 35570], "time-1": [6119026, 32435], "uz": [6151461, 24494], "win": [6175955, 99727], "x2": [6275682, 50617], "y-0": [6326299, 24076], "y-1": [6350375, 10910], "y-2": [6361285, 16135], "y-3": [6377420, 28256], "y-4": [6405676, 31599], "y-5": [6437275, 23031] };
+  let pack;
+  const getPack = () => pack || (pack = fetch("voice.mp3").then((x) => x.ok ? x.arrayBuffer() : Promise.reject(x.status)).catch((e) => {
+    pack = null;
+    throw e;
+  })), load = async (k) => {
+    const b = await getPack(), [a, n] = CUT[k];
+    return b.slice(a, a + n);
+  };
+  const rnd = (n) => Math.random() * n | 0, wait = (ms) => new Promise((f) => setTimeout(f, ms)), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let turnNo = 0, src, ana, pend = null, who = "";
+  const talk = (w) => {
+    who = w;
+    MAN.setAttribute("class", w);
+    const m = MAN.querySelector("#mo"), c = MAN.querySelector("#cm");
+    m.setAttribute("ry", 3);
+    c.setAttribute("ry", 2);
+    if (!w || still) return;
+    const d = new Uint8Array(512), f = () => {
+      if (who !== w) return;
+      ana.getByteTimeDomainData(d);
+      let v = 0;
+      for (const x of d) v = Math.max(v, Math.abs(x - 128));
+      (w === "m" ? m : c).setAttribute("ry", (w === "m" ? 3 + v / 128 * 17 : 2 + v / 128 * 9).toFixed(1));
+      requestAnimationFrame(f);
+    };
+    f();
+  };
+  const say = async (ids, then = null) => {
+    hush2();
+    const my = turnNo;
+    pend = then;
+    const done = () => {
+      pend = null;
+      then && then();
+    };
+    if (S.mute) return done();
+    snd(() => {
+    });
+    if (ac) await Promise.race([ac.resume().catch(() => {
+    }), wait(400)]);
+    if (my !== turnNo) return;
+    if (!ac || ac.state !== "running") return done();
+    if (!ana) {
+      ana = ac.createAnalyser();
+      ana.fftSize = 512;
+      ana.connect(ac.destination);
+    }
+    for (const k of ids) {
+      if (+k === k) {
+        await wait(k);
+        if (my !== turnNo) return;
+        continue;
+      }
+      try {
+        const b = await ac.decodeAudioData(await load(k));
+        if (my !== turnNo) return;
+        await new Promise((f) => {
+          src = ac.createBufferSource();
+          src.buffer = b;
+          src.connect(ana);
+          src.onended = f;
+          talk(/^([yn]-|cat|none|uz|time)/.test(k) ? "c" : "m");
+          src.start();
+        });
+      } catch (e) {
+      }
+      if (my !== turnNo) return;
+      talk("");
+    }
+    done();
+  };
+  const id = (k) => "".concat(k, "-").concat(S.cur.r, "-").concat(S.cur.i, "-").concat(S.cur.j), mel = () => R[S.cur.r][S.cur.i][S.cur.j + 1][3];
+  const preload = () => getPack().catch(() => {
+  });
+  const face = '<circle cx="39" cy="54" r="4.5" fill="#2a061a"/><circle cx="61" cy="54" r="4.5" fill="#2a061a"/><path d="M41 65q9 10 18 0" fill="none" stroke="#2a061a" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="63" r="5" fill="#f58a8a" opacity=".7"/><circle cx="69" cy="63" r="5" fill="#f58a8a" opacity=".7"/>';
+  const AV = [
+    ["#7fc241", '<path d="M8 72Q12 26 50 26T92 72Q50 92 8 72Z" fill="#fff0d2"/><path d="M8 72q8-9 14 0q6-9 14 2q7-8 14 1q7-9 14-1q8-10 14-2q6-9 14 0Q50 94 8 72Z" fill="#e8c998"/>'],
+    ["#c2366b", '<circle cx="50" cy="56" r="33" fill="#ff8a1f"/><path d="M50 89a33 33 0 0 0 33-33q-6 26-33 33z" fill="#d96a0a"/><path d="M50 25q4-17 24-13q-6 15-24 13" fill="#7fc241"/>'],
+    ["#f3a9b8", '<path d="M18 86V28l18 14h28l18-14v58z" fill="#6b5560"/><path d="M34 60q16-10 32 0v14q-16 10-32 0z" fill="#fff4e6"/><path d="M46 59h8l-4 5z" fill="#e2445c"/>'],
+    ["#ffb04a", '<path d="M12 46h76q0 42-38 42T12 46z" fill="#6d1240"/><ellipse cx="50" cy="46" rx="38" ry="9" fill="#e2445c"/><ellipse cx="54" cy="43" rx="13" ry="5" fill="#fff4e6"/><path d="M26 58q24-16 48 0v12q-24 16-48 0z" fill="#f7c9cf"/>'],
+    ["#8fd0d6", '<rect x="14" y="30" width="72" height="54" rx="9" fill="#fff4e6"/><path d="M14 40v-2q0-8 9-8h54q9 0 9 8v2z" fill="#a86a3d"/><path d="M14 74h72v3q0 7-9 7H23q-9 0-9-7z" fill="#f3a9b8"/>'],
+    ["#e9d8f0", '<ellipse cx="50" cy="58" rx="38" ry="29" fill="#ff8a1f"/><path d="M50 29v58M30 33q-14 25 0 50M70 33q14 25 0 50" stroke="#d96a0a" stroke-width="4" fill="none"/><path d="M46 30q-2-14 10-18" stroke="#4c7a24" stroke-width="8" fill="none"/>'],
+    ["#fff0a8", '<path d="M36 12h28v8q14 12 14 30v30q0 8-8 8H30q-8 0-8-8V50q0-18 14-30z" fill="#7fc241"/><path d="M33 8h34v11H33z" fill="#e2445c"/>'],
+    ["#9ec5ff", '<path d="M14 84L50 12l36 72z" fill="#e2445c"/><path d="M24 50q26-14 52 0v20q-26 16-52 0z" fill="#ffe0cc"/><path d="M27 70q23 26 46 0v20H27z" fill="#fff4e6"/><circle cx="50" cy="13" r="8" fill="#fff4e6"/>']
+  ];
+  const av = (i) => '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="'.concat(AV[i % 8][0], '"/>').concat(AV[i % 8][1]).concat(face, "</svg>");
+  const NAMES = ["Кум", "Тітка Люда", "Хто приніс торт", "Дядько з тостом", "Той, що спізнився", "Сусід знизу", "Штурман салату", "Кума"];
+  let S = { screen: "setup", players: [], host: "", round: 0, used: {}, turn: 0, hist: [] }, tick;
+  const val = (r, j) => (j + 1) * (r ? 200 : 100), KEY = "kum-tv-1";
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+    } catch (e) {
+    }
+  };
+  const special = () => {
+    S.sp = {};
+    for (const r of [0, 1]) {
+      const c = [];
+      for (let i = 0; i < (r ? 5 : 6); i++) for (let j = 1; j < 5; j++) c.push("".concat(r, "-").concat(i, "-").concat(j));
+      for (const k of ["cat", "x2", r ? "cat" : 0]) if (k) S.sp[c.splice(Math.random() * c.length | 0, 1)[0]] = k;
+    }
+  };
+  const mark = () => {
+    const _a2 = S, { hist } = _a2, rest = __objRest(_a2, ["hist"]);
+    S.hist = [...(hist || []).slice(-14), JSON.stringify(rest)];
+  };
+  const isTask = () => S.cur && S.cur.r === 1 && S.cur.i === 5;
+  const add = (p, v) => {
+    S.players[p].score += v;
+  };
+  const count = (n, then) => {
+    clearInterval(tick);
+    S.left = n;
+    tick = setInterval(() => {
+      S.left--;
+      const e = $(".cd");
+      if (e) e.textContent = Math.max(0, S.left);
+      if (S.left <= 0) {
+        clearInterval(tick);
+        fx.end();
+        then && then();
+      }
+    }, 1e3);
+  };
+  const bar = () => '<div class="pl" style="--n:'.concat(S.players.length, '">').concat(S.players.map((p, i) => {
+    var _a2;
+    return '<button data-a="p" data-i="'.concat(i, '" class="').concat(S.buzz === i ? "hot" : ((_a2 = S.out) == null ? void 0 : _a2.includes(i)) ? "out" : S.turn === i && S.screen !== "q" ? "turn" : "", '">').concat(off(p) ? "<kbd>не в мережі</kbd>" : "").concat(av(p.av), "<b>").concat(esc(p.name), '</b><span class="num ').concat(p.score < 0 ? "neg" : "", '">').concat(p.score, "</span></button>");
+  }).join(""), "</div>");
+  const head = (t) => {
+    var _a2;
+    return "<header><h1>".concat(t, '</h1><span id="ny"></span><div class="row"><button data-a="undo" ').concat(((_a2 = S.hist) == null ? void 0 : _a2.length) ? "" : "disabled", '>Скасувати хід</button><button data-a="mute">').concat(S.mute ? "Увімкнути диктора" : "Заткнути диктора", '</button><button data-a="full">На весь екран</button><button data-a="reset">').concat(S.ask ? "Точно спочатку?" : "Нова гра", '</button><button data-a="qr">QR-код</button></div></header>');
+  };
+  const btn = (a, t, c = "") => '<button data-a="'.concat(a, '" class="').concat(c, '">').concat(t, "</button>");
+  const MAN = document.createRange().createContextualFragment('<svg id="man" viewBox="0 0 320 330" role="img" aria-label="Диктор Кумівських новин і його кішка">\n<path d="M0 0h320v330H0z" fill="#0f6b78"/><circle cx="70" cy="80" r="46" fill="#17808e"/><path d="M24 80h92M70 34q-26 46 0 92M70 34q26 46 0 92" stroke="#0f6b78" stroke-width="4" fill="none"/><path d="M205 34h92v34h-92z" fill="#e2445c"/><text x="251" y="58" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="18" fill="#fff4e6">НАЖИВО</text>\n<path d="M58 300q0-84 70-92h50q70 8 70 92z" fill="#6d1240"/><path d="M128 206l25 62 25-62z" fill="#fff4e6"/><path d="M147 222h12l7 50-13 14-13-14z" fill="#7fc241"/><circle cx="150" cy="242" r="2.5" fill="#4c7a24"/><circle cx="157" cy="260" r="2.5" fill="#4c7a24"/><path d="M128 206l-18 14 34 44zM178 206l18 14-34 44z" fill="#8d1d55"/>\n<g class="head"><path d="M134 186h38v30q-19 14-38 0z" fill="#e2a886"/><ellipse cx="153" cy="140" rx="56" ry="64" fill="#f7c6a3"/><circle cx="97" cy="144" r="12" fill="#f0b48f"/><circle cx="209" cy="144" r="12" fill="#f0b48f"/><circle cx="117" cy="160" r="11" fill="#f08a7a" opacity=".6"/><circle cx="189" cy="160" r="11" fill="#f08a7a" opacity=".6"/>\n<path d="M148 80q-6-26 26-26q44 2 46 58q2 18-9 24q3-48-32-52q-20-2-31-4z" fill="#3a2018"/>\n<g class="brow" style="transition:transform .15s"><path d="M112 116q14-12 30-3M164 113q16-9 30 3" stroke="#3a2018" stroke-width="8" fill="none" stroke-linecap="round"/></g>\n<ellipse cx="129" cy="134" rx="12" ry="13" fill="#fff"/><ellipse cx="177" cy="134" rx="12" ry="13" fill="#fff"/><g class="eye" style="transition:transform .15s"><circle cx="131" cy="135" r="6" fill="#2a061a"/><circle cx="179" cy="135" r="6" fill="#2a061a"/></g>\n<ellipse cx="153" cy="152" rx="12" ry="10" fill="#e8967c"/><ellipse id="mo" cx="153" cy="181" rx="15" ry="3" fill="#5a0f1f"/>\n<path d="M153 162q-14-6-32 4q-16 10-22 44q-4 8-10 6q18 16 30-14q6-22 34-30q28 8 34 30q12 30 30 14q-6 2-10-6q-6-34-22-44q-18-10-32-4z" fill="#3a2018"/></g>\n<path d="M0 282h320v48H0z" fill="#fff4e6"/><path d="M0 282h320v10H0z" fill="#f3a9b8"/><text x="26" y="318" font-family="Unbounded,sans-serif" font-weight="800" font-size="17" fill="#6d1240">Кумівські новини</text>\n<g class="cat"><path d="M232 284v-62l16 13h30l16-13v62z" fill="#ff8a1f"/><path d="M240 284v-12M286 284v-12" stroke="#d96a0a" stroke-width="5"/><circle cx="252" cy="250" r="5" fill="#2a061a"/><circle cx="274" cy="250" r="5" fill="#2a061a"/><path d="M259 257h8l-4 5z" fill="#e2445c"/><ellipse id="cm" cx="263" cy="268" rx="7" ry="2" fill="#5a0f1f"/><path d="M243 260l-18-3M243 265l-18 4M283 260l18-3M283 265l18 4" stroke="#fff4e6" stroke-width="2"/></g></svg>').firstElementChild;
+  const NEWS = ["Олів’є подорожчав, бо дядько взяв добавку вчетверте", "Синоптики обіцяють місцями перегар, уночі сильний", "Холодець пішов у відставку: «Мене тут усі трясуть»", "Чоловік сказав «я на п’ять хвилин» і вийшов з туалету торік", "Кіт повалив ялинку й дав коментар: «Я б зробив це ще раз»", "Кум обіцяє віддати борг «після свят», яких саме — слідство з’ясовує", "Учені довели: тости довші за три хвилини шкодять котлетам", "Сусіди просять тихіше, компанія просить сусідів на чарку", "Пакет із пакетами визнано найстарішим членом родини", "Жінка сказала «роби як хочеш». Чоловіка шукають рятувальники", "Мандарини закінчилися. Паніка, бляха, без паніки", "Дієта почнеться в понеділок, повідомляють джерела в холодильнику"];
+  const SLOT = '<div class="slot"></div>', TICK = '<div class="tick"><b>Терміново</b><span>'.concat(NEWS.join(" &nbsp;•&nbsp; "), "</span></div>");
+  const net = (room, role, cb) => {
+    const T = "kumgra1/" + room, inn = T + (role === "tv" ? "/c" : "/s"), out = T + (role === "tv" ? "/s" : "/c"), had = {}, cs = (window.KUM_BROKERS || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"]).map((u) => {
+      const c = mqtt.connect(u, { clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 8e3, clientId: "kum" + Math.random().toString(36).slice(2, 14) });
+      c.on("connect", () => {
+        c.subscribe(inn);
+        if (role === "tv") pub();
+      });
+      c.on("error", () => {
+      });
+      c.on("message", (t, b) => {
+        let m;
+        try {
+          m = JSON.parse(b.toString());
+        } catch (e) {
+          return;
+        }
+        if (!m || !m.id || had[m.id]) return;
+        if (role === "ph") {
+          if (m.id < newest) return;
+          newest = m.id;
+        }
+        had[m.id] = 1;
+        cb(m.d || {});
+      });
+      return c;
+    });
+    let n = 0, newest = 0;
+    return { up: () => cs.some((c) => c.connected), send: (d) => {
+      const m = JSON.stringify({ id: role === "tv" ? Date.now() * 100 + (n = (n + 1) % 100) : Math.random().toString(36).slice(2) + Date.now(), d });
+      cs.forEach((c) => c.connected && c.publish(out, m));
+    } };
+  }, ROOM = (() => {
+    let x = "";
+    try {
+      x = localStorage.getItem("kum-room") || "";
+    } catch (e) {
+    }
+    if (!/^[a-z0-9]{9}$/.test(x)) {
+      const a = crypto.getRandomValues(new Uint8Array(9));
+      x = Array.from(a, (v) => "abcdefghjkmnpqrstuvwxyz23456789"[v % 31]).join("");
+      try {
+        localStorage.setItem("kum-room", x);
+      } catch (e) {
+      }
+    }
+    return x;
+  })();
+  const PHONE = /^#[a-z0-9]{9}$/.test(location.hash) ? location.hash.slice(1) : "";
+  const QR = (() => {
+    const q = qrcode(0, "M");
+    q.addData(location.href.split("#")[0] + "#" + ROOM);
+    q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+  })();
+  const kicked = {}, seen = {};
+  let voiceOn = false, big = false, link = null;
+  const NET = () => link && link.up() ? "Зв’язок є, чекаємо на вас" : "Підключаюся до зв’язку…";
+  const off = (p) => p.pid && Date.now() - (seen[p.pid] || 0) > 16e3;
+  const pub = () => {
+    if (!link || PHONE) return;
+    const o = {};
+    for (const k of ["screen", "players", "round", "used", "turn", "cur", "kind", "buzz", "out", "shown", "host", "msg", "mute"]) o[k] = S[k];
+    if (S.f) o.f = S.f;
+    o.t = S.kind === "cat" && S.buzz == null;
+    link.send(o);
+  };
+  const HOST = ["start", "yes", "no", "show", "back", "next", "fq", "freveal", "fok", "fno", "win", "undo", "again", "mute", "t30", "play"];
+  const onPhone = (m) => {
+    const id0 = String(m.p || "").slice(0, 20);
+    if (!id0 || kicked[id0]) return;
+    const was2 = off({ pid: id0 });
+    seen[id0] = Date.now();
+    let i = S.players.findIndex((p) => p.pid === id0), chg = false;
+    const name = String(m.name || "").trim().slice(0, 18);
+    if (i < 0) {
+      if (!name || S.players.length >= 8 || S.screen === "final" || S.screen === "end") return;
+      const u = S.players.map((p) => p.av), a2 = [0, 1, 2, 3, 4, 5, 6, 7].find((x2) => !u.includes(x2));
+      S.players.push({ name, av: a2, score: 0, pid: id0 });
+      i = S.players.length - 1;
+      if (!S.host) S.host = id0;
+      chg = true;
+      if (voiceOn && S.screen === "setup") fx.buzz();
+    } else if (name && S.players[i].name !== name) {
+      S.players[i].name = name;
+      chg = true;
+    }
+    const h = S.players.find((p) => p.pid === S.host), isH = S.host === id0, a = m.a, x = m.x | 0, y = m.y | 0, my = S.turn === i;
+    if (a === "buzz") {
+      if (S.screen === "q" && !isTask() && !(S.kind === "cat")) return buzz(i);
+    } else if (a === "give") {
+      if (S.screen === "q" && S.kind === "cat" && (my || isH)) return buzz(x);
+    } else if (a === "open") {
+      if (S.screen === "board" && (my || isH) && x >= 0 && x < 6 && y >= 0 && y < 5 && !S.used["".concat(S.round, "-").concat(x, "-").concat(y)]) {
+        A.open(x, y);
+        chg = true;
+      }
+    } else if (a === "bet") {
+      if (S.screen === "final" && S.f.step === 0) {
+        const mx = S.players[i].score > 0 ? S.players[i].score : 500;
+        S.f.bet[i] = Math.min(mx, Math.max(0, x));
+        (S.f.done = S.f.done || [])[i] = 1;
+        chg = true;
+      }
+    } else if (a === "ans") {
+      if (S.screen === "final" && S.f.step === 1) {
+        (S.f.ans = S.f.ans || [])[i] = String(m.s || "").slice(0, 50);
+        chg = true;
+      }
+    } else if (a === "lead") {
+      if (!h || off(h)) {
+        S.host = id0;
+        chg = true;
+      }
+    } else if (a === "reset" && isH) {
+      S.ask = 1;
+      A.reset();
+      chg = true;
+    } else if (a === "adj" && isH && S.players[x]) {
+      mark();
+      add(x, y > 0 ? 100 : -100);
+      chg = true;
+    } else if (HOST.includes(a) && (isH || a === "back" && my)) {
+      const ok = { start: S.screen === "setup", yes: S.screen === "q" && !S.shown && S.buzz != null, no: S.screen === "q" && !S.shown && S.buzz != null, show: S.screen === "q" && !S.shown && S.buzz == null, back: S.screen === "q" && S.shown, next: S.screen === "board", fq: S.screen === "final" && S.f.step === 0, freveal: S.screen === "final" && S.f.step === 1, fok: S.screen === "final" && S.f.step === 2, fno: S.screen === "final" && S.f.step === 2, win: S.screen === "final" && S.f.step === 2, t30: S.screen === "q" && isTask() && !S.shown, play: S.screen === "q" && mel() && !S.shown }[a];
+      if (ok === false) return;
+      A[a](x, y);
+      chg = true;
+    }
+    if (chg || was2) draw();
+    else if (m.w) pub();
+  };
+  const V = {
+    setup: () => '<main class="tv">'.concat(SLOT, '<div class="setup"><h1>Кумівська гра</h1><div class="join"><div class="qr">').concat(QR, '</div><div class="how"><p><b>1.</b> Наведіть камеру телефона на код</p><p><b>2.</b> Впишіть ім’я</p><p><b>3.</b> Хто зайшов першим, той ведучий</p><p id="net">').concat(NET(), '</p></div></div>\n<div class="edit">').concat(S.players.map((p, i) => "<div>".concat(av(p.av), "<b>").concat(esc(p.name)).concat(p.pid === S.host ? " · ведучий" : "", '</b><button data-a="del" data-i="').concat(i, '" aria-label="Прибрати: ').concat(esc(p.name), '">×</button></div>')).join("") || "<p>Поки що тут тільки диктор і кішка. Їм самотньо, бляха.</p>", '</div>\n<div class="row">').concat(voiceOn ? "<span>Голос увімкнено</span>" : '<button data-a="voice" id="voice" class="go">Натисніть OK на пульті, щоб увімкнути голос</button>').concat(S.players.length ? btn("start", "Поїхали!", voiceOn ? "go" : "") : "", "</div></div></main>") + TICK,
+    board: () => {
+      const left = R[S.round].some((c, i) => [0, 1, 2, 3, 4].some((j) => !S.used["".concat(S.round, "-").concat(i, "-").concat(j)]));
+      return head(S.round ? "Раунд другий: ставки ростуть" : "Раунд перший") + '<main><div class="board">'.concat(R[S.round].map((c, i) => "<h2>".concat(c[0], "</h2>") + [0, 1, 2, 3, 4].map((j) => '<button data-a="open" data-i="'.concat(i, '" data-j="').concat(j, '" aria-label="').concat(c[0], ", ").concat(val(S.round, j), '" ').concat(S.used["".concat(S.round, "-").concat(i, "-").concat(j)] ? "disabled" : "", ">").concat(val(S.round, j), "</button>")).join("")).join(""), "</div>\n").concat(S.fix != null ? '<div class="row fix"><b>'.concat(esc(S.players[S.fix].name), "</b>").concat(btn("m100", "−100")).concat(btn("p100", "+100")).concat(btn("first", "Обирає питання")).concat(btn("nofix", "Готово"), "</div>") : '<div class="row"><span>Питання обирає <b>'.concat(esc(S.players[S.turn].name), "</b></span>").concat(btn("next", S.round ? "До фіналу" : "До другого раунду", left ? "" : "go"), "</div>"), "</main>") + bar();
+    },
+    q: () => {
+      const { r, i, j } = S.cur, c = R[r][i], q = c[j + 1], v = val(r, j) * (S.kind === "x2" ? 2 : 1), b = S.buzz != null ? esc(S.players[S.buzz].name) : "";
+      let m;
+      if (S.kind === "cat" && S.buzz == null && !S.shown) m = '<div style="width:clamp(110px,16vw,260px)">'.concat(av(2), '</div><div class="big">Кіт у мішку!</div><p>').concat(esc(S.players[S.turn].name), ", підклади цю свиню комусь іншому. Обирай жертву на телефоні.</p>");
+      else {
+        m = "".concat(S.kind === "x2" ? "<p>Подвійна ціна! Відповідає тільки той, хто обрав.</p>" : "", '<div class="big">').concat(q[0], "</div>").concat(q[3] ? '<div class="row">'.concat(btn("play", "Зіграти мелодію", "go"), "</div>") : "");
+        if (S.shown) m += (q[1] ? '<div class="ans"><div class="big">'.concat(q[1], "</div>").concat(q[2] ? "<p>".concat(q[2], "</p>") : "", "</div>") : "") + (S.msg ? "<p>".concat(S.msg, "</p>") : "") + '<div class="row">'.concat(btn("back", "До табла", "go"), "</div>");
+        else if (isTask()) m += "<p>Виступає ".concat(b, '</p><div class="row">').concat(btn("t30", "Запустити 30 секунд"), '<span class="cd">').concat(S.left || "", '</span></div><div class="row">').concat(btn("yes", "Зала в захваті", "yes")).concat(btn("no", "П’є узвар", "no"), "</div>");
+        else if (S.buzz != null) m += '<div class="row"><p>Відповідає '.concat(b, '</p><span class="cd">').concat(Math.max(0, S.left || 0), '</span></div><div class="row">').concat(btn("yes", "Правильно", "yes")).concat(btn("no", "Неправильно", "no"), "</div>");
+        else m += "<p>".concat(S.out.length ? S.msg + "</p><p>Хто ще такий сміливий? " : "", 'Тисніть кнопку на телефоні!</p><div class="row">').concat(btn("show", "Ніхто не знає, показати відповідь"), "</div>");
+      }
+      return head("".concat(c[0], " · ").concat(v)) + '<main class="tv">'.concat(SLOT, '<div class="q">').concat(m, "</div></main>") + TICK + bar();
+    },
+    final: () => {
+      const f = S.f;
+      return head("Фінал") + '<main class="tv">'.concat(SLOT, '<div class="q">').concat(f.step === 0 ? '<p>Тема фіналу</p><div class="big">'.concat(FIN[0], "</div><p>Кожен робить ставку. Хто в мінусі, бере бабусин кредит до 500.</p>") : '<div class="big">'.concat(FIN[1], "</div>"), "\n").concat(f.step === 1 ? "<p>Пишіть відповідь у телефоні. Не гуглити! Готово: ".concat((f.ans || []).filter(Boolean).length, " з ").concat(S.players.length, '</p><span class="cd">').concat(Math.max(0, S.left || 0), '</span><div class="row">').concat(btn("freveal", "Показати відповідь", "go"), "</div>") : "", "\n").concat(f.step === 2 ? '<div class="ans"><div class="big">'.concat(FIN[2], "</div><p>").concat(FIN[3], "</p></div>") : "", "\n").concat(f.step !== 1 ? '<div class="bet">'.concat(S.players.map((p, i) => {
+        const mx = p.score > 0 ? p.score : 500;
+        return "<div>".concat(av(p.av), "<span>").concat(esc(p.name), "<small>").concat(f.step ? "ставка " + (f.bet[i] | 0) + ((f.ans || [])[i] ? " · «" + esc(f.ans[i]) + "»" : " · мовчить") : "можна до " + mx, "</small></span>").concat(f.step ? '<span class="row">'.concat('<button data-a="fok" data-i="'.concat(i, '" class="yes ').concat(f.ok[i] === true ? "on" : "", '">Так</button><button data-a="fno" data-i="').concat(i, '" class="no ').concat(f.ok[i] === false ? "on" : "", '">Ні</button>'), "</span>") : "<span>".concat(f.done && f.done[i] ? "Ставку зроблено" : "Думає…", "</span>"), "</div>");
+      }).join(""), '</div><div class="row">').concat(f.step ? S.players.every((p, i) => f.ok[i] != null) ? btn("win", "Оголосити переможця", "go") : "<p>Познач, хто вгадав</p>" : btn("fq", "Ставки зроблено", "go"), "</div>") : "", "</div></main>") + TICK + (f.step === 1 ? bar() : "");
+    },
+    end: () => {
+      const a = [...S.players].sort((x, y) => y.score - x.score);
+      return head("Підсумки") + '<main class="tv">'.concat(SLOT, '<div class="q"><div style="width:clamp(90px,9vw,170px)">').concat(av(a[0].av), '</div><div class="big">').concat(esc(a[0].name), ' — головний за столом!</div><p>Приз: останній шматок торта й право казати всім «я ж, бляха, казав».</p><div class="bet">').concat(a.map((p, i) => "<div>".concat(av(p.av), "<span>").concat(esc(p.name), "<small>").concat(i === 0 ? "Гетьман олів’є" : i === a.length - 1 ? "Миє посуд. Увесь. Так, і ту каструлю" : ["", "Майже гетьман. Кричить, що засудили", "Бронза. Для такого стану — подвиг"][i] || "Прийшов пожерти, і чесно це показав", '</small></span><span class="num">').concat(p.score, "</span></div>")).join(""), '</div><div class="row">').concat(btn("reset", S.ask ? "Точно спочатку?" : "Зіграти ще раз", "go"), "</div></div></main>") + TICK;
+    }
+  };
+  const draw = () => {
+    document.body.className = "s-" + S.screen;
+    $("#app").innerHTML = V[S.screen]();
+    const sl = $(".slot"), tk = $(".tick span");
+    if (sl) {
+      sl.append(MAN);
+      if (S.screen !== "setup") sl.insertAdjacentHTML("beforeend", btn("again", "Повтори, бляха!"));
+    }
+    if (tk) tk.style.animationDelay = -(performance.now() / 1e3 % 95) + "s";
+    if (S.screen === "setup" && !voiceOn) {
+      const v = $("#voice");
+      v && v.focus();
+    }
+    clock();
+    save();
+    pub();
+  };
+  const reveal = (msg) => {
+    clearInterval(tick);
+    S.shown = true;
+    S.msg = msg || "";
+    S.used["".concat(S.cur.r, "-").concat(S.cur.i, "-").concat(S.cur.j)] = 1;
+  };
+  const late = () => say([500, "time-" + rnd(2)]);
+  const buzz = (i) => {
+    if (S.shown || S.buzz != null || S.out.includes(i) || !S.players[i]) return;
+    if (S.kind === "cat" && i === S.turn) return;
+    stop();
+    S.buzz = i;
+    fx.buzz();
+    if (S.kind === "cat") {
+      clearInterval(tick);
+      S.left = 15;
+      say([400, id("q")], () => {
+        const k = mel();
+        k && tune(k);
+        count(15, late);
+      });
+    } else count(15, late);
+    draw();
+  };
+  const party = () => {
+    $("#conf").innerHTML = Array.from({ length: 50 }, (_, i) => '<i style="left:'.concat(Math.random() * 100, "%;background:").concat(["#ff8a1f", "#7fc241", "#fff4e6", "#e2445c"][i % 4], ";animation-delay:").concat(-Math.random() * 5, 's"></i>')).join("");
+    setTimeout(() => $("#conf").innerHTML = "", 12e3);
+  };
+  const A = {
+    add() {
+      const used = S.players.map((p) => p.av), a = [0, 1, 2, 3, 4, 5, 6, 7].find((x) => !used.includes(x));
+      S.players.push({ name: NAMES[a], av: a, score: 0 });
+    },
+    del(i) {
+      kicked[S.players[i].pid] = 1;
+      S.players.splice(i, 1);
+      if (!S.players.some((p) => p.pid === S.host)) S.host = (S.players[0] || {}).pid || "";
+    },
+    voice() {
+      snd(() => {
+      });
+      voiceOn = true;
+      fx.ok();
+      say([500, "uz"]);
+    },
+    qr() {
+      big = !big;
+      $("#bigqr").innerHTML = big ? QR : "";
+      $("#bigqr").hidden = !big;
+      return 1;
+    },
+    start() {
+      if (!S.players.length) return;
+      S.players.forEach((p, i) => {
+        p.name = p.name.trim() || NAMES[p.av];
+        p.score = 0;
+      });
+      S.used = {};
+      S.round = 0;
+      S.hist = [];
+      S.turn = Math.random() * S.players.length | 0;
+      special();
+      S.screen = "board";
+      fx.ok();
+      say([700, "hello-" + rnd(2)]);
+    },
+    open(i, j) {
+      mark();
+      S.cur = { r: S.round, i, j };
+      S.kind = S.sp["".concat(S.round, "-").concat(i, "-").concat(j)] || "";
+      S.out = [];
+      S.buzz = null;
+      S.shown = false;
+      S.msg = "";
+      S.left = 0;
+      S.fix = null;
+      S.screen = "q";
+      const go = () => {
+        const k = mel();
+        k && tune(k);
+      };
+      if (S.kind === "cat") {
+        fx.cat();
+        say([500, "cat-" + rnd(2)]);
+      } else if (isTask()) {
+        S.buzz = S.turn;
+        say([id("q")]);
+      } else if (S.kind === "x2") {
+        S.buzz = S.turn;
+        S.left = 30;
+        fx.buzz();
+        say([400, "x2", id("q")], () => {
+          go();
+          count(30, late);
+        });
+      } else say([id("q")], go);
+    },
+    play() {
+      tune(R[S.cur.r][S.cur.i][S.cur.j + 1][3]);
+    },
+    t30() {
+      count(30);
+    },
+    yes() {
+      mark();
+      const v = val(S.cur.r, S.cur.j) * (S.kind === "x2" ? 2 : 1), p = S.buzz;
+      add(p, v);
+      S.turn = p;
+      fx.ok();
+      const n = rnd(YES.length);
+      say([500, "y-" + n, ...isTask() ? [] : [250, id("a")]]);
+      reveal("".concat(YES[n], ". ").concat(esc(S.players[p].name), ": +").concat(v).replace("!.", "!"));
+    },
+    no() {
+      mark();
+      const v = val(S.cur.r, S.cur.j) * (S.kind === "x2" ? 2 : 1), p = S.buzz;
+      fx.bad();
+      if (isTask()) return say([900, "uz"]), reveal("Зала каже «фу, бляха». Узвар до дна! Бали не горять.");
+      add(p, -v);
+      S.out.push(p);
+      clearInterval(tick);
+      const n = rnd(NO.length), end = S.kind || S.out.length === S.players.length;
+      say([900, "n-" + n, ...end ? [250, id("a")] : []]);
+      if (end) reveal("".concat(NO[n], ". ").concat(esc(S.players[p].name), ": −").concat(v).replace("!.", "!"));
+      else S.msg = "".concat(NO[n], ". ").concat(esc(S.players[p].name), ": −").concat(v).replace("!.", "!");
+      S.buzz = null;
+    },
+    show() {
+      mark();
+      stop();
+      say(["none-0", 250, id("a")]);
+      reveal("Ніхто не знав. Зібралися, бляха, інтелектуали");
+    },
+    back() {
+      stop();
+      S.screen = "board";
+      S.buzz = null;
+      S.out = [];
+      if (R[S.round].every((c, i) => [0, 1, 2, 3, 4].every((j) => S.used["".concat(S.round, "-").concat(i, "-").concat(j)]))) A.next();
+    },
+    next() {
+      mark();
+      S.fix = null;
+      if (S.round) {
+        S.screen = "final";
+        S.f = { step: 0, bet: S.players.map(() => 100), ok: [], ans: [], done: [] };
+        S.buzz = null;
+        S.out = [];
+        say([300, "f-0"]);
+      } else {
+        S.round = 1;
+        say([300, "round2"]);
+        S.turn = S.players.reduce((m, p, i, a) => p.score < a[m].score ? i : m, 0);
+      }
+    },
+    fq() {
+      mark();
+      S.f.bet = S.f.bet.map((b, i) => Math.min(Math.max(0, b | 0), S.players[i].score > 0 ? S.players[i].score : 500));
+      S.f.step = 1;
+      S.left = 60;
+      say(["f-1"], () => count(60));
+    },
+    freveal() {
+      clearInterval(tick);
+      S.f.step = 2;
+      say(["f-2"]);
+    },
+    fok(i) {
+      S.f.ok[i] = true;
+    },
+    fno(i) {
+      S.f.ok[i] = false;
+    },
+    win() {
+      mark();
+      S.players.forEach((p, i) => p.score += S.f.ok[i] === true ? S.f.bet[i] : -S.f.bet[i]);
+      S.screen = "end";
+      fx.ok();
+      party();
+      say([900, "win"]);
+    },
+    p(i) {
+      if (S.screen === "q") return buzz(i), 1;
+      if (S.screen !== "board") return 1;
+      if (S.screen === "board") S.fix = i;
+    },
+    m100() {
+      mark();
+      add(S.fix, -100);
+    },
+    p100() {
+      mark();
+      add(S.fix, 100);
+    },
+    first() {
+      S.turn = S.fix;
+      S.fix = null;
+    },
+    nofix() {
+      S.fix = null;
+    },
+    undo() {
+      const h = S.hist, l = h.pop();
+      if (l) {
+        stop();
+        clearInterval(tick);
+        {
+          const now = S.players;
+          S = __spreadProps(__spreadValues({}, JSON.parse(l)), { hist: h, mute: S.mute, host: S.host });
+          now.slice(S.players.length).forEach((p) => S.players.push(__spreadProps(__spreadValues({}, p), { score: 0 })));
+        }
+        ;
+        if (S.screen === "q" && S.buzz != null && !S.shown && !isTask()) count(15);
+      }
+    },
+    mute() {
+      const t = pend;
+      S.mute = !S.mute;
+      hush2();
+      t && t();
+    },
+    again() {
+      var _a2;
+      const f = ((_a2 = S.f) == null ? void 0 : _a2.step) || 0, k = S.screen === "q" ? S.shown && R[S.cur.r][S.cur.i][S.cur.j + 1][1] ? id("a") : S.kind === "cat" && S.buzz == null && !S.shown ? "cat-0" : id("q") : S.screen === "final" ? "f-" + f : "win";
+      say([k], pend);
+    },
+    full() {
+      const d = document.documentElement;
+      try {
+        (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen()).catch(() => {
+        });
+      } catch (e) {
+      }
+    },
+    reset() {
+      if (S.ask) {
+        stop();
+        clearInterval(tick);
+        S = { screen: "setup", players: S.players.map((p) => __spreadProps(__spreadValues({}, p), { score: 0 })), round: 0, used: {}, turn: 0, hist: [], mute: S.mute, host: S.host };
+      } else {
+        S.ask = 1;
+        setTimeout(() => {
+          if (S.ask) {
+            S.ask = 0;
+            draw();
+          }
+        }, 3500);
+      }
+    }
+  };
+  $("#app").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]");
+    if (!b || b.disabled) return;
+    if (A[b.dataset.a](+b.dataset.i, +b.dataset.j) !== 1) draw();
+  });
+  $("#app").addEventListener("input", (e) => {
+    const d = e.target.dataset;
+    if (d.n) S.players[d.n].name = e.target.value;
+    if (d.b) S.f.bet[d.b] = +e.target.value || 0;
+    save();
+  });
+  addEventListener("keydown", (e) => {
+    const m = e.code.match(/^(?:Digit|Numpad)([1-8])$/);
+    if (m && !PHONE && !e.repeat && S.screen === "q" && !isTask()) {
+      e.preventDefault();
+      buzz(m[1] - 1);
+    }
+  });
+  let was = null;
+  const clock = () => {
+    const n = /* @__PURE__ */ new Date(), e = $("#ny");
+    if (n.getMonth() === 11 && n.getDate() === 31) {
+      const s = Math.ceil((new Date(n.getFullYear() + 1, 0, 1) - n) / 1e3);
+      was = 1;
+      if (e) e.textContent = "До Нового року ".concat(s / 3600 | 0, ":").concat(String((s / 60 | 0) % 60).padStart(2, 0), ":").concat(String(s % 60).padStart(2, 0));
+    } else {
+      if (was) {
+        was = null;
+        party();
+        fx.ok();
+        say([800, "ny"], pend);
+      }
+      if (e) e.textContent = n.getMonth() === 0 && n.getDate() === 1 ? "З Новим роком!" : "";
+    }
+  };
+  if (!PHONE) {
+    setInterval(clock, 1e3);
+    setInterval(() => {
+      pub();
+      const n = $("#net");
+      if (n) n.textContent = NET();
+    }, 3e3);
+  }
+  $("#stars").innerHTML = Array.from({ length: 60 }, (_, i) => '<circle cx="'.concat(Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1600, '" cy="').concat(Math.abs(Math.sin(i * 78.233) * 24634.6) % 540, '" r="').concat(1 + i % 3, '"/>')).join("");
+  const lights = () => {
+    const w = innerWidth, n = Math.max(4, Math.round(w / 190)), s = w / n;
+    let p = "M0 4", c = "";
+    for (let i = 0; i < n; i++) {
+      p += "Q".concat((i + 0.5) * s, " 42 ").concat((i + 1) * s, " 4");
+      for (const k of [0.2, 0.5, 0.8]) c += '<circle cx="'.concat((i + k) * s, '" cy="').concat(4 + 2 * k * (1 - k) * 38 + 6, '" r="6" fill="').concat(["#ff8a1f", "#7fc241", "#fff4e6", "#e2445c"][(i * 3 + k * 10 | 0) % 4], '"/>');
+    }
+    $("#lights").innerHTML = '<path d="'.concat(p, '" fill="none" stroke="#2a061a" stroke-width="3"/>').concat(c);
+  };
+  lights();
+  addEventListener("resize", lights);
+  if (PHONE) runPhone2();
+  else {
+    link = net(ROOM, "tv", onPhone);
+    const start = (d) => {
+      var _a2, _b2;
+      let o = d && d.S;
+      if (!o) try {
+        o = JSON.parse(localStorage.getItem(KEY));
+      } catch (e) {
+      }
+      if (o && V[o.screen] && ((_a2 = o.players) == null ? void 0 : _a2.length)) S = o;
+      S.ask = 0;
+      draw();
+      if (S.left > 0 && (S.buzz != null || ((_b2 = S.f) == null ? void 0 : _b2.step) === 1) && !S.shown) count(S.left);
+      preload();
+    };
+    const hot = (_a = window.claude) == null ? void 0 : _a.hot;
+    (_b = hot == null ? void 0 : hot.snapshot) == null ? void 0 : _b.call(hot, () => ({ S }));
+    (hot == null ? void 0 : hot.ready) ? hot.ready(start) : start(hot == null ? void 0 : hot.data);
+  }
+}
+</script></body></html>
