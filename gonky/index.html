@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <title>Крутий поворот</title>
 <meta name="claude:search" content="A multiplayer party racing game in Ukrainian. A TV or laptop shows everyone, either as a split screen or as one shared top-down view; each phone is the steering wheel with its own 3D road and map. Ten odd worlds (kitchen table, ocean floor, volcano, space), silly vehicles such as a bathtub or a cat on a robot vacuum, and ten items such as homing ducks and ink on rival phones. Also known as: kart racer, couch party game, phone as controller.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" id="vp">
+<meta name="darkreader-lock"><meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@700;900&display=swap">
 <style>
-:root{--ink:#14231f;--mat:#0d7a68;--pencil:#ffc61a;--card:#fffdf6;--red:#ec3f2b;--head:'Unbounded','Arial Black',sans-serif}
+:root{--T:calc(10px + env(safe-area-inset-top,0px));--R:calc(10px + env(safe-area-inset-right,0px));--B:calc(12px + env(safe-area-inset-bottom,0px));--L:calc(10px + env(safe-area-inset-left,0px));--ink:#14231f;--mat:#0d7a68;--pencil:#ffc61a;--card:#fffdf6;--red:#ec3f2b;--head:'Unbounded','Arial Black',sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;margin:0;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
 body{color-scheme:light;background:var(--mat);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;min-height:44px;border-radius:12px;background:var(--card);padding:8px 16px;font-weight:700}
@@ -28,13 +30,13 @@ p{margin:0}[hidden]{display:none!important}
 <canvas id="gl"></canvas>
 
 <style>
-#home{left:0;right:0;bottom:0;padding:22px max(20px,5vw) 24px;border-radius:28px 28px 0 0;display:grid;gap:14px}
+#home{left:0;right:0;bottom:0;padding:22px calc(max(20px,5vw) + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(max(20px,5vw) + env(safe-area-inset-left,0px));border-radius:28px 28px 0 0;display:grid;gap:14px}
 #home h1{font-size:clamp(32px,8vw,60px)}
 #home .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px}
 #home .two button{min-height:76px;display:grid;align-content:center;text-align:start;font-size:18px;line-height:1.2}
 #home small{font-weight:400;font-size:14px;opacity:.85}
 #home p{max-width:62ch}
-#top{position:fixed;top:10px;right:10px;z-index:4;display:flex;gap:6px}
+#top{position:fixed;top:var(--T);right:var(--R);z-index:4;display:flex;gap:6px}
 @media (orientation:landscape) and (max-height:560px){#home{right:auto;top:0;width:min(56vw,520px);border-radius:0 28px 28px 0;align-content:start;align-content:safe center;overflow:auto}#home h1{font-size:32px}}
 </style>
 <div id="top"><claude-people></claude-people><claude-share></claude-share></div>
@@ -48,12 +50,12 @@ p{margin:0}[hidden]{display:none!important}
 </section>
 
 <style>
-#garage{left:0;right:0;bottom:0;top:38%;padding:16px 16px 20px;border-radius:26px 26px 0 0;display:grid;gap:12px;align-content:start;overflow-y:auto;touch-action:pan-y}
+#garage{left:0;right:0;bottom:0;top:38%;padding:16px calc(16px + env(safe-area-inset-right,0px)) 20px 16px;border-radius:26px 26px 0 0;display:grid;gap:12px;align-content:start;overflow-y:auto;touch-action:pan-y}
 #stage{position:fixed;left:0;right:0;top:0;height:40%}
-#stage h2{position:absolute;left:16px;top:16px;font-size:24px;color:#fff}
+#stage h2{position:absolute;left:calc(6px + var(--L));top:calc(6px + var(--T));font-size:24px;color:#fff}
 #stage .arr{position:absolute;top:50%;width:52px;height:52px;border-radius:50%;font-size:22px;padding:0;display:grid;place-items:center}
-#prev{left:12px}#next{right:12px}
-#stage .back{position:absolute;right:12px;top:10px;background:#0006;color:#fff}
+#prev{left:var(--L)}#next{right:12px}
+#stage .back{position:absolute;right:12px;top:var(--T);background:#0006;color:#fff}
 .row{display:flex;gap:8px;align-items:center}
 #name{flex:1;height:48px;border:0;border-radius:12px;padding:0 14px;font-size:17px;font-weight:700;background:var(--card);user-select:text;-webkit-user-select:text}
 #cols{display:flex;gap:6px;flex-wrap:wrap}
@@ -74,7 +76,7 @@ p{margin:0}[hidden]{display:none!important}
 #net{font-size:15px;font-weight:700}
 #bGo{position:sticky;bottom:16px;box-shadow:0 0 0 16px var(--pencil)}
 #codeRow input{width:120px;height:48px;border:0;border-radius:12px;text-align:center;font-size:20px;font-weight:700;text-transform:uppercase;background:var(--card)}
-@media (orientation:landscape) and (max-height:620px){#garage{top:0;left:42%;border-radius:26px 0 0 26px}#stage{right:58%;height:100%}}
+@media (orientation:landscape) and (max-height:620px){#garage{top:0;left:42%;border-radius:26px 0 0 26px}#bGo{min-height:46px;bottom:8px;box-shadow:0 0 0 8px var(--pencil)}#garage{padding-block:10px 8px;gap:9px}#stage .back{top:auto;bottom:var(--B);right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}#stage{right:58%;height:100%}}
 @media (orientation:landscape) and (min-height:621px){#garage{top:0;left:auto;width:460px;border-radius:26px 0 0 26px;align-content:center;padding:24px}#stage{right:440px;height:100%}#stage h2{font-size:36px}}
 </style>
 <div id="stage" hidden>
@@ -90,40 +92,51 @@ p{margin:0}[hidden]{display:none!important}
   <div id="stat"></div>
   <div class="row"><input id="name" maxlength="12" aria-label="Ім'я" placeholder="Твоє ім'я" autocomplete="off"><span id="coins"></span></div>
   <div id="cols" role="group" aria-label="Колір"></div>
+  <button id="bTilt2"></button>
   <div><div class="maps" id="gMaps"></div><p id="mTxt"></p></div>
   <div class="ups" id="ups"></div>
-  <button id="bTilt2"></button>
   <button id="bGo" class="go hot"></button>
 </section>
 
 <style>
 #drive{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;touch-action:none;color:#fff}
-#pos{position:absolute;left:10px;top:10px;background:#0b5f52d9;border-radius:18px;padding:9px 14px;font:900 44px/1 var(--head);text-shadow:0 3px 0 #0006}
-#pos small{display:block;font:700 15px/1.3 Rubik,sans-serif;margin-top:4px}
-#map{position:absolute;right:10px;top:10px;width:128px;height:128px;border-radius:18px;background:#0b5f52d9;padding:0;z-index:2}
+#pos{position:absolute;left:var(--L);top:var(--T);background:#0b5f52d9;border-radius:16px;padding:8px 12px;font:900 32px/1 var(--head)}
+#pos small{display:block;font:700 14px/1.25 Rubik,sans-serif;margin-top:4px}
+#map{position:absolute;right:var(--R);top:var(--T);width:108px;height:108px;border-radius:16px;background:#0b5f52d9;padding:0;z-index:2}
 #map canvas{width:100%;height:100%;display:block}
-#map.big{top:10px;right:10px;bottom:10px;left:10px;width:auto;height:auto;bottom:360px;background:#0b5f52f2}
-#steer{position:absolute;left:0;bottom:0;width:58%;height:62%}
-#pro{position:absolute;left:12px;bottom:16px;width:min(46vw,210px);pointer-events:none}
-#btns{position:absolute;right:12px;bottom:20px;display:grid;gap:12px;justify-items:end}
+#map.big{left:var(--L);width:auto;height:auto;bottom:calc(var(--B) + 330px);background:#0b5f52f2;z-index:3}
+#steer{position:absolute;left:0;bottom:0;width:56%;height:60%}
+#pro{position:absolute;left:var(--L);bottom:var(--B);width:min(44vw,190px);pointer-events:none}
+#btns{position:absolute;right:var(--R);bottom:calc(var(--B) + 6px);display:grid;gap:12px;justify-items:end}
 #btns button{border-radius:50%;padding:0;color:var(--ink);font-family:var(--head);touch-action:none}
-#bDrift{width:116px;height:116px;background:var(--pencil);font-size:16px;box-shadow:0 6px 0 #b98700}
-#bNitro{width:92px;height:92px;background:var(--red);color:#fff!important;font-size:13px;box-shadow:0 6px 0 #971f10;line-height:1.3}
+#bDrift{width:112px;height:112px;background:var(--pencil);font-size:16px;box-shadow:0 6px 0 #b98700}
+#bNitro{width:90px;height:90px;background:var(--red);color:#fff!important;font-size:13px;box-shadow:0 6px 0 #971f10;line-height:1.3}
+#bItem{width:98px;height:98px;background:var(--card);font-size:13px;line-height:1.05;box-shadow:0 6px 0 #b9b4a2}
+#bItem svg{width:42px;height:42px;display:block;margin:0 auto 3px}#bItem.empty{opacity:.55;box-shadow:none}
 #btns button.on{transform:translateY(5px);box-shadow:none}
 #ink{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none}
-#bMenu{position:absolute;right:10px;top:146px;background:#0b5f52d9;color:#fff;font-size:15px}
-#opts{position:absolute;right:10px;top:196px;display:grid;gap:6px;z-index:4}
-#warn{position:absolute;left:14px;right:150px;top:150px;background:var(--red);border-radius:14px;padding:8px 12px;font-weight:700;line-height:1.2}
-#bItem{width:104px;height:104px;background:var(--card);font-size:13px;line-height:1.05;box-shadow:0 6px 0 #b9b4a2}
-#bItem svg{width:46px;height:46px;display:block;margin:0 auto 3px}#bItem.empty{opacity:.55;box-shadow:none}
+#bMenu{position:absolute;right:calc(var(--R) + 116px);top:var(--T);background:#0b5f52d9;color:#fff;font-size:15px;padding:8px 14px}
+#opts{position:absolute;right:var(--R);top:calc(var(--T) + 52px);display:grid;gap:6px;z-index:5;max-height:calc(100% - 70px);overflow:auto;touch-action:pan-y}
 #opts button{background:#0b5f52;color:#fff;font-size:15px;padding:6px 14px;text-align:start}
-#arch{position:absolute;left:10px;right:10px;bottom:352px;background:var(--card);color:var(--ink);border-radius:20px;padding:12px;z-index:3;display:grid;gap:8px;max-width:520px;margin-inline:auto}
+#warn{position:absolute;left:var(--L);right:var(--R);top:calc(var(--T) + 118px);background:var(--red);border-radius:14px;padding:8px 12px;font-weight:700;line-height:1.2;text-align:center}
+#arch{position:absolute;left:var(--L);right:var(--R);top:calc(var(--T) + 116px);background:var(--card);color:var(--ink);border-radius:16px;padding:8px 10px 10px;z-index:3;display:grid;gap:5px;max-width:520px;margin-inline:auto;font-size:15px;line-height:1.25}
 #arch div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#arch button{background:var(--pencil);min-height:64px;padding:6px;line-height:1.15}
+#arch button{background:var(--pencil);min-height:50px;padding:4px;line-height:1.1;font-size:16px}
 #arch small{display:block;font-weight:400;font-size:13px}
 #say{position:fixed;left:0;right:0;top:24%;text-align:center;z-index:3;pointer-events:none;color:#fff;font:900 clamp(22px,5vw,52px)/1.1 var(--head);text-shadow:0 0 14px #000a,0 3px 0 #000a;padding:0 16px}
+#say:empty{display:none}
+#say.p{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--T) + 118px);width:max-content;max-width:calc(100vw - 40px);background:#14231fd9;border-radius:14px;padding:7px 14px;font:700 16px/1.25 Rubik,sans-serif;text-shadow:none}
+#say.p.lo{top:calc(var(--T) + 222px)}
 #say.n{font-size:clamp(90px,22vw,220px)}
-@media (orientation:landscape) and (max-height:560px){#arch,#map.big{bottom:auto}#arch{top:8px;left:130px;right:150px}#map{width:112px;height:112px}#map.big{top:8px;left:130px;right:150px;bottom:110px}#bMenu{right:130px;top:10px}#opts{top:60px;right:130px}#warn{top:10px;left:150px;right:230px}#btns{grid-auto-flow:column;align-items:end}#bItem{width:96px;height:96px}}
+@media (orientation:landscape) and (max-height:500px){
+#pos{font-size:26px;padding:6px 11px}#pos small{font-size:13px;line-height:1.2;margin-top:3px}
+#map{width:92px;height:92px}#map.big{left:calc(var(--L) + 130px);bottom:calc(var(--B) + 104px)}
+#bMenu{right:calc(var(--R) + 100px)}#opts{grid-template-columns:1fr 1fr}
+#arch{left:calc(var(--L) + 128px);right:calc(var(--R) + 184px);top:var(--T);padding:6px;max-width:440px}#arch>b,#arch small{display:none}#arch button{min-height:44px}
+#warn{left:calc(var(--L) + 128px);right:calc(var(--R) + 184px);top:var(--T)}
+#say.p,#say.p.lo{top:calc(var(--T) + 62px);max-width:52vw}
+#steer{width:44%;height:72%}#pro{width:150px}
+#btns{grid-auto-flow:column;align-items:end;gap:10px}#bDrift{width:100px;height:100px}#bNitro{width:80px;height:80px}#bItem{width:88px;height:88px}#bItem svg{width:36px;height:36px}}
 </style>
 <canvas id="ink" hidden></canvas>
 <div id="drive" hidden>
@@ -132,16 +145,16 @@ p{margin:0}[hidden]{display:none!important}
   <svg id="pro" viewBox="-110 -104 220 118" aria-hidden="true"></svg>
   <button id="map" aria-label="Збільшити карту"><canvas width="512" height="512"></canvas></button>
   <button id="bMenu">Меню</button>
-  <div id="opts" hidden><button id="bTop"></button><button id="bTilt"></button><button id="bTv">Телевізор: змінити вид</button><button id="bSnd">Звук: так</button><button id="bExit">Вийти в гараж</button><button id="bMain">Головне меню</button></div>
+  <div id="opts" hidden><button id="bTop"></button><button id="bTilt"></button><button id="bZero" hidden>Вирівняти нахил</button><button id="bSens"></button><button id="bTv">Телевізор: змінити вид</button><button id="bSnd">Звук: так</button><button id="bExit">Вийти в гараж</button><button id="bMain">Головне меню</button></div>
   <div id="warn" hidden></div>
   <div id="btns"><button id="bItem" class="empty" aria-label="Застосувати предмет"></button><button id="bNitro">Нітро<br><span id="nN">1</span></button><button id="bDrift">Дрифт</button></div>
-  <div id="arch" hidden><b>Ти останній, отже ти архітектор. Будуй!</b><div>
+  <div id="arch" hidden><b>Ти останній, тож будуй перешкоду!</b><div>
     <button data-c="0">Стіна<small>перед лідером</small></button><button data-c="1">Клей<small>перед лідером</small></button><button data-c="2">Розгін<small>перед тобою</small></button></div></div>
 </div>
 <div id="say"></div>
 
 <style>
-#res{left:0;right:0;bottom:0;padding:18px max(18px,4vw) 22px;border-radius:26px 26px 0 0;display:grid;gap:12px;max-height:82%;overflow:auto}
+#res{left:0;right:0;bottom:0;padding:18px calc(max(18px,4vw) + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(max(18px,4vw) + env(safe-area-inset-left,0px));border-radius:26px 26px 0 0;display:grid;gap:12px;max-height:82%;overflow:auto}
 #res h2{font-size:clamp(26px,5vw,44px)}
 #res ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-width:720px}
 #res li{display:grid;grid-template-columns:34px 18px 1fr auto;gap:10px;align-items:center;background:#fff8;border-radius:10px;padding:7px 12px;font-weight:500}
@@ -234,7 +247,7 @@ const icon=i=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">$
 function rollItem(q){const w=IT.map(a=>max(0,a.w(q)));let t=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<w.length;i++)if((t-=w[i])<0)return i;return 3}
 const W=7,E=10.2;
 const store={load(){try{return JSON.parse(localStorage.getItem('krutyi')||'{}')}catch(e){return{}}},save(){try{localStorage.setItem('krutyi',JSON.stringify(me))}catch(e){}}};
-const me=Object.assign({name:'',v:floor(Math.random()*6),c:floor(Math.random()*7),up:[0,0,0,0],coins:20,snd:true,mv:-1,ctl:0,top:false},store.load());
+const me=Object.assign({name:'',v:floor(Math.random()*6),c:floor(Math.random()*7),up:[0,0,0,0],coins:20,snd:true,mv:-1,ctl:0,top:false,sens:1},store.load());
 if(!me.name)me.name='Гравець '+(1+floor(Math.random()*98));
 const rng=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 
@@ -542,17 +555,22 @@ function aim(m,dt,asp){at(m.d,F);m.camY+=(m.y*.5-m.camY)*min(1,dt*5);const d=_q.
   m.fov+=((m.b&1?13:0)-m.fov)*min(1,dt*5);const tall=asp<1;cam.fov=(tall?78:asp>2.2?50:60)+m.fov;cam.aspect=asp;cam.updateProjectionMatrix();
   const zk=1+max(0,m.sc-1)*.45;cam.position.copy(p).addScaledVector(d,(tall?-9.5:-9)*zk);cam.position.y+=(tall?5.2:4.4)*zk;cam.lookAt(p.x+d.x*12,p.y+d.y*12+(tall?.2:1.6),p.z+d.z*12)}
 /* вид зверху: камера сама тримає всіх у кадрі, північ завжди вгорі */
-const tc={x:0,z:0,y:0,d:0};
-function topCam(ms,asp,dt,lo,hi){if(!ms.length)return;let a=1e9,b=-1e9,c=1e9,d=-1e9,y=0;for(const m of ms){const p=m.g.position;a=min(a,p.x);b=max(b,p.x);c=min(c,p.z);d=max(d,p.z);y+=p.y/ms.length}
-  const tn=Math.tan(20*PI/180),D=clamp(max((d-c)/2*1.05+20,((b-a)/2+24)/asp)/tn,lo,hi),one=ms.length===1,k=tc.d?min(1,dt*(one?7:2.4)):1;if(one){const l=ms[0].sp*.42;a-=sin(ms[0].yaw)*l;b-=sin(ms[0].yaw)*l;c-=cos(ms[0].yaw)*l;d-=cos(ms[0].yaw)*l}tc.x+=((a+b)/2-tc.x)*k;tc.z+=((c+d)/2-tc.z)*k;tc.y+=(y-tc.y)*k;tc.d+=(D-tc.d)*min(1,k*(D>tc.d?1.6:.6));
-  cam.fov=40;cam.aspect=asp;cam.updateProjectionMatrix();cam.position.set(tc.x,tc.y+tc.d*.9,tc.z+tc.d*.44);cam.lookAt(tc.x,tc.y,tc.z);scene.fog.near=tc.d*1.6;scene.fog.far=tc.d*4+400;carK=clamp(tc.d/85,1,4.2)}
+const tc={x:0,z:0,y:0,d:0,a:0};
+function topCam(ms,asp,dt,lo,hi,turn){if(!ms.length)return;let a=1e9,b=-1e9,c=1e9,d=-1e9,y=0;for(const m of ms){const p=m.g.position;a=min(a,p.x);b=max(b,p.x);c=min(c,p.z);d=max(d,p.z);y+=p.y/ms.length}
+  const tn=Math.tan(20*PI/180),D=clamp(max((d-c)/2*1.05+20,((b-a)/2+24)/asp)/tn,lo,hi),one=ms.length===1,k=tc.d?min(1,dt*(one?7:2.4)):1;if(one){const l=min(ms[0].sp*.42,D*.15);a-=sin(ms[0].yaw)*l;b-=sin(ms[0].yaw)*l;c-=cos(ms[0].yaw)*l;d-=cos(ms[0].yaw)*l}const ya=turn?ms[0].yaw:0;tc.a=tc.d?tc.a+(mod(ya-tc.a+PI,2*PI)-PI)*min(1,dt*4):ya;tc.x+=((a+b)/2-tc.x)*k;tc.z+=((c+d)/2-tc.z)*k;tc.y+=(y-tc.y)*k;tc.d+=(D-tc.d)*min(1,k*(D>tc.d?1.6:.6));
+  cam.fov=40;cam.aspect=asp;cam.updateProjectionMatrix();cam.position.set(tc.x+sin(tc.a)*tc.d*.44,tc.y+tc.d*.9,tc.z+cos(tc.a)*tc.d*.44);cam.lookAt(tc.x,tc.y,tc.z);scene.fog.near=tc.d*1.6;scene.fog.far=tc.d*4+400;carK=clamp(tc.d/(one?asp>1.6?58:72:85),1,4.2)}
 function nearTags(id){for(const[k,m]of ents)m.tag.visible=k!==id&&m.g.position.distanceToSquared(cam.position)>190}
 function carScale(on){for(const m of ents.values()){const k=on?carK:1;if(on)m.g.scale.multiplyScalar(k);m.tag.scale.set(5.2*(on?k*1.25:1),1.3*(on?k*1.25:1),1);m.tag.material.depthTest=!on;if(on){m.tag.position.y+=4*(k-1);m.sh.scale.multiplyScalar(k)}}for(const q of hzM)if(q.h.k!=='pulse')q.g.scale.multiplyScalar(on?min(1.8,carK):1)}
 function view(x,y,w,h,s=scene){const H=innerHeight;gl.setViewport(x,H-y-h,w,h);gl.setScissor(x,H-y-h,w,h);gl.render(s,cam)}
 // подіум у гаражі
 const podium=new THREE.Group();show.add(podium);{const b=Bake();b.add(cyl(3.6,3.9,.5,40),'#e6b46c',0,-.25,0).add(cyl(3.2,3.2,.06,40),WH,0,.02,0);podium.add(new THREE.Mesh(b.geo(),lam))}
 const shown=new THREE.Mesh(vehGeo(me.v,me.c),lam);podium.add(shown);
-function resize(){gl.setPixelRatio(qual*(TV?min(devicePixelRatio||1,1280/innerWidth):min(devicePixelRatio||1,innerWidth>1000?1.25:1.75)));gl.setSize(innerWidth,innerHeight,false)}
+let vw=0,vh=0;
+function unzoom(){const v=window.visualViewport;if(v&&v.scale>1.01){const m=$('vp'),c=m.content;m.content=c.replace('maximum-scale=1','maximum-scale=1.001');setTimeout(()=>{m.content=c;scrollTo(0,0)},60)}}
+for(const n of['gesturestart','gesturechange','gestureend'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault());
+addEventListener('orientationchange',()=>{tiltOff=0;for(const t of[80,400,900])setTimeout(()=>{unzoom();scrollTo(0,0);resize()},t)});
+function resize(){vw=innerWidth;vh=innerHeight;gl.setPixelRatio(qual*(TV?min(devicePixelRatio||1,1280/innerWidth):min(devicePixelRatio||1,innerWidth>1000?1.25:1.75)));gl.setSize(innerWidth,innerHeight,false)}
 addEventListener('resize',resize);resize();{const q=innerWidth>1000&&!TV?4096:2048;sun.shadow.mapSize.set(q,q)};
 
 /* ───────── зв'язок ───────── */
@@ -663,25 +681,30 @@ function playerTick(dt){const h=host();
 }
 function fire(){if(!car||car.item==null||car.f||hNow()<host().st||car.spin>0)return;const i=car.item;car.item=null;const L=entries(),p=L.findIndex(e=>e.me);if([0,1,2,5,8].includes(i)&&!L.slice(0,p).some(e=>!e.f)){car.turbo=1.4;sfx('boost');return}selfItem(car,i);pub.use=[pub.use[0]+1,i];sfx(i===0?'duck':'can')}
 function readInput(dt){let k=0;if(keys.ArrowLeft||keys.KeyA)k--;if(keys.ArrowRight||keys.KeyD)k++;
-  if(k||inp.kb){inp.kb=!!k;inp.s=k*.85}else if(me.ctl===2&&inp.touch){if(hypot(inp.jx,inp.jy)>.25){at(car.d,G);const wx=inp.jx,wz=inp.jy;inp.s=clamp((Math.atan2(wx*G.r.x+wz*G.r.z,wx*G.t.x+wz*G.t.z)-car.psi)*2.1+G.k*car.sp*.28,-1,1)}}else if(tilt&&!inp.touch)inp.s=tiltV;else if(!inp.touch)inp.s*=exp(-dt*12);
+  if(k||inp.kb){inp.kb=!!k;inp.s=k*.85}else if(me.ctl===2&&inp.touch){if(hypot(inp.jx,inp.jy)>.25){at(car.d,G);const wx=inp.jx,wz=inp.jy;inp.s=clamp((Math.atan2(wx*G.r.x+wz*G.r.z,wx*G.t.x+wz*G.t.z)-car.psi)*2.1+G.k*car.sp*.28,-1,1)}}else if(tilt){inp.touch=false;inp.s=tiltV}else if(!inp.touch)inp.s*=exp(-dt*12);
   inp.drift=!!(keys.ShiftLeft||keys.ShiftRight||keys.ArrowDown||inp.db)}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(scr==='drive'&&(e.code==='Space'||e.code==='ArrowUp')&&!e.repeat){inp.nitro=true}if(scr==='drive'&&(e.code==='KeyE'||e.code==='Enter')&&!e.repeat)fire();if(e.code==='KeyV'&&!e.repeat)swapView();if(scr==='lobby'&&e.code==='Enter'&&e.target.tagName!=='BUTTON')$('bStart').click();if(/Arrow|Space/.test(e.code)&&scr==='drive')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>keys={});
 addEventListener('contextmenu',e=>e.preventDefault());
-{const z=$('steer');let id=null,x0=0,y0=0;z.addEventListener('pointerdown',e=>{id=e.pointerId;x0=e.clientX;y0=e.clientY;inp.touch=true;inp.s=0;inp.jx=inp.jy=0;try{z.setPointerCapture(id)}catch(x){}});
- z.addEventListener('pointermove',e=>{if(e.pointerId===id){const r=min(92,innerWidth*.2);if(me.ctl===2){inp.jx=clamp((e.clientX-x0)/55,-1,1);inp.jy=clamp((e.clientY-y0)/55,-1,1);return}let d=(e.clientX-x0)/r;if(abs(d)>1.15)x0=e.clientX-sign(d)*r*1.15;inp.s=clamp(d,-1,1)}});
+{const z=$('steer');let id=null,x0=0,y0=0;z.addEventListener('pointerdown',e=>{if(tilt)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;inp.touch=true;inp.s=0;inp.jx=inp.jy=0;try{z.setPointerCapture(id)}catch(x){}});
+ z.addEventListener('pointermove',e=>{if(e.pointerId===id){const r=min(92,innerWidth*.2)/SENS[me.sens];if(me.ctl===2){inp.jx=clamp((e.clientX-x0)/55,-1,1);inp.jy=clamp((e.clientY-y0)/55,-1,1);return}let d=(e.clientX-x0)/r;if(abs(d)>1.15)x0=e.clientX-sign(d)*r*1.15;inp.s=clamp(d,-1,1)}});
  for(const n of['pointerup','pointercancel'])z.addEventListener(n,e=>{if(e.pointerId===id){id=null;inp.touch=false}});
  const hold=(b,f,g)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');f();try{b.setPointerCapture(e.pointerId)}catch(x){}});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>{b.classList.remove('on');g&&g()})};
  hold($('bDrift'),()=>inp.db=true,()=>inp.db=false);hold($('bNitro'),()=>inp.nitro=true);hold($('bItem'),fire)}
 // телефон як кермо: кут нахилу рахуємо від напрямку «вгору»
-let tiltSeen=0;
-function onTilt(e){if(e.beta==null)return;tiltSeen=Date.now();const b=e.beta*PI/180,g=e.gamma*PI/180,ux=-cos(b)*sin(g),uy=sin(b);if(hypot(ux,uy)<.2)return;
-  const so=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);let a=Math.atan2(-ux,uy)*180/PI+so;a=mod(a+180,360)-180;a=sign(a)*max(0,abs(a)-3);tiltV=clamp(a/34,-1,1)}
-async function setTilt(on){if(!on){tilt=false;removeEventListener('deviceorientation',onTilt);return label()}
+let tiltSeen=0,tiltRaw=0,tiltOff=0,oriAt=0;const SENS=[.72,1,1.4],SN=["м'яка",'звичайна','різка'];
+function tiltFrom(ux,uy){if(hypot(ux,uy)<.2)return;tiltSeen=Date.now();
+  const so=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);tiltRaw=mod(Math.atan2(-ux,uy)*180/PI+so+180,360)-180;
+  let a=mod(tiltRaw-tiltOff+180,360)-180;a=sign(a)*max(0,abs(a)-2);tiltV=clamp(a*SENS[me.sens]/28,-1,1)}
+function onTilt(e){if(e.beta==null||e.gamma==null)return;oriAt=Date.now();const b=e.beta*PI/180,g=e.gamma*PI/180;tiltFrom(-cos(b)*sin(g),sin(b))}
+// запасний датчик: прискорення (на iPhone знак протилежний до Android)
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+function onMove(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null||Date.now()-oriAt<500)return;const k=(IOS?-1:1)/9.81;tiltFrom(g.x*k,g.y*k)}
+async function setTilt(on){if(!on){tilt=false;removeEventListener('deviceorientation',onTilt);removeEventListener('devicemotion',onMove);return label()}
   try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=='granted')throw 0}else if(CLAUDE){const p=await Promise.race([claude.use('permissions'),new Promise(r=>setTimeout(()=>r(null),1500))]);if(p&&p.request)await p.request(['motion'])}
-    addEventListener('deviceorientation',onTilt);tiltSeen=0;tilt=true;me.ctl=1;label();setTimeout(()=>{if(tilt&&!tiltSeen){tilt=false;me.ctl=2;me.top=true;label();store.save();flash('Нахил тут недоступний, тому ввімкнено джойстик',2600)}},1300)}
-  catch(e){tilt=false;label();flash('Нахил тут недоступний, тому ввімкнено джойстик',2600)}}
-function label(){if(me.ctl===1&&!tilt)me.ctl=0;const c='Керування: '+['палець','нахил телефона','джойстик'][me.ctl];$('bTilt').textContent=$('bTilt2').textContent=c;$('bTop').textContent='Вид: '+(me.top?'зверху':'за машиною');wheel();$('bSnd').textContent='Звук: '+(me.snd?'так':'ні')}
+    addEventListener('deviceorientation',onTilt);addEventListener('devicemotion',onMove);tiltSeen=0;tiltOff=0;tilt=true;me.ctl=1;me.wt=true;label();store.save();flash('Тримай телефон як кермо й нахиляй',2200);setTimeout(()=>{if(tilt&&!tiltSeen){tilt=false;me.wt=false;me.ctl=2;me.top=true;label();store.save();flash('Нахил тут недоступний, тому ввімкнено джойстик',2600)}},1300)}
+  catch(e){tilt=false;me.wt=false;label();flash('Нахил тут недоступний, тому ввімкнено джойстик',2600)}}
+function label(){if(me.ctl===1&&!tilt)me.ctl=0;const c='Керування: '+['палець','нахил телефона','джойстик'][me.ctl];$('bTilt').textContent=$('bTilt2').textContent=c;$('bTop').textContent='Вид: '+(me.top?'зверху':'за машиною');wheel();$('bZero').hidden=!tilt;$('bSens').textContent='Чутливість: '+SN[me.sens];$('bTilt2').style.background='';$('bSnd').textContent='Звук: '+(me.snd?'так':'ні')}
 /* звук */
 let ac=null,eng=null;
 function wake(){if(!me.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
@@ -692,8 +715,8 @@ function engine(v){if(!ac||ac.state!=='running')return;if(!eng){const o=ac.creat
 
 /* ───────── екрани ───────── */
 let fitZ=0,lastCode='',scr='home',lastN=null,flashT=0,msgK=null;
-function UI(s){scr=s;$('home').hidden=s!=='home';$('garage').hidden=$('stage').hidden=s!=='garage';$('drive').hidden=s!=='drive';$('res').hidden=s!=='res';$('lobby').hidden=s!=='lobby';$('tv').hidden=!(role==='screen'&&s==='tv');$('top').hidden=!(s==='home'||s==='lobby');$('bGar').textContent=role==='player'?'Гараж':'Меню';$('lMain').hidden=false;$('lSet').hidden=true;fitZ=0;$('opts').hidden=true;if(s==='garage')garage();if(s==='lobby')lobby();$('map').classList.toggle('big',NO3D&&s==='drive');uiT=0}
-function flash(t,ms=1800,n){$('say').className=n?'n':'';$('say').textContent=t;flashT=Date.now()+ms}
+function UI(s){scr=s;unzoom();$('home').hidden=s!=='home';$('garage').hidden=$('stage').hidden=s!=='garage';$('drive').hidden=s!=='drive';$('res').hidden=s!=='res';$('lobby').hidden=s!=='lobby';$('tv').hidden=!(role==='screen'&&s==='tv');$('top').hidden=!(s==='home'||s==='lobby');$('bGar').textContent=role==='player'?'Гараж':'Меню';$('lMain').hidden=false;$('lSet').hidden=true;fitZ=0;$('opts').hidden=true;if(s==='garage')garage();if(s==='lobby')lobby();$('map').classList.toggle('big',NO3D&&s==='drive');uiT=0}
+function flash(t,ms=1800,n){$('say').className=n?'n':role==='screen'?'':'p'+($('arch').hidden||scr!=='drive'?'':' lo');$('say').textContent=t;flashT=Date.now()+ms}
 function shape(i){if(shape[i])return shape[i];const c=new THREE.CatmullRomCurve3(TRACKS[i].p.map(a=>new THREE.Vector3(...a)),true,'centripetal').getSpacedPoints(70);const x=c.map(p=>p.x),z=c.map(p=>p.z),a=min(...x),b=max(...x),d=min(...z),e=max(...z),k=min(84/(b-a),50/(e-d));return shape[i]='M'+c.map(p=>round(50+(p.x-(a+b)/2)*k)+' '+round(32+(p.z-(d+e)/2)*k)).join('L')+'Z'}
 function mapCards(el,sel,any,cb){const k=sel+any;if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=`<button data-m="-1" aria-pressed="${sel<0}" style="--c:#14231f"><svg viewBox="0 0 100 64"><text x="50" y="47" text-anchor="middle" font-size="42" font-weight="900" fill="#fff">?</text></svg>${any}</button>`+TRACKS.map((t,i)=>`<button data-m="${i}" aria-pressed="${i===sel}" style="--c:${t.c}"><svg viewBox="0 0 100 64"><path d="${shape(i)}" fill="none" stroke="#fffdf6" stroke-width="5" stroke-linejoin="round"/></svg>${t.n}</button>`).join('')}
   el.onclick=e=>{const b=e.target.closest('button');if(b)cb(+b.dataset.m)}}
@@ -722,8 +745,11 @@ $('bGo').onclick=()=>{const h=host();if(h&&!(H&&!H.scr)){if(h.ph==='race'){skipR
   else{becomeHost(false);startRace();enterRace(H)}};
 $('bAgain').onclick=()=>{if(role==='screen'){if(H)startRace();else flash('Старт дає перший екран або телефон',2000);return}const h=remoteH;if(h){if(H&&!H.scr)H=null;if(h.ph==='race')enterRace(h);else pub.go++;$('rP').textContent='Чекаємо на старт…'}else{becomeHost(false);startRace();enterRace(H)}};
 $('bGar').onclick=()=>{if(role==='screen'){toLobby();return}const h=host();if(h&&h.ph==='race')skipRid=h.rid;leaveRace()};$('bExit').onclick=()=>{const h=host();if(h)skipRid=h.rid;leaveRace()};
-const nextCtl=()=>{const n=(me.ctl+1)%3;if(n===1)setTilt(true).then(()=>{if(!tilt){me.ctl=2;label();store.save()}});else{if(tilt)setTilt(false);me.ctl=n;if(n===2&&!me.top)me.top=true;label();store.save()}};
-$('bTilt').onclick=$('bTilt2').onclick=nextCtl;$('bTop').onclick=()=>{me.top=!me.top;tc.d=0;store.save();label()};$('bMenu').onclick=()=>$('opts').hidden=!$('opts').hidden;$('bTv').onclick=()=>{pub.tv++;if(!remoteH)flash('Телевізора ще немає',1200)};
+const nextCtl=()=>{const n=(me.ctl+1)%3;if(n===1)setTilt(true).then(()=>{if(!tilt){me.ctl=2;label();store.save()}});else{if(tilt){me.wt=false;setTilt(false)}me.ctl=n;if(n===2&&!me.top)me.top=true;label();store.save()}};
+$('bTilt').onclick=$('bTilt2').onclick=nextCtl;$('bZero').onclick=()=>{tiltOff=tiltRaw;$('opts').hidden=true;flash('Це положення тепер «прямо»',1400)};$('bSens').onclick=()=>{me.sens=(me.sens+1)%3;store.save();label()};
+// iPhone дозволяє датчик лише після дотику, тож вмикаємо нахил знову першим натиском
+addEventListener('click',e=>{if(me.wt&&!tilt&&role==='player'&&!['bTilt','bTilt2'].includes(e.target.id))setTilt(true)});
+$('bTop').onclick=()=>{me.top=!me.top;tc.d=0;store.save();label()};$('bMenu').onclick=()=>$('opts').hidden=!$('opts').hidden;$('bTv').onclick=()=>{pub.tv++;if(!remoteH)flash('Телевізора ще немає',1200)};
 function swapView(){if(role==='screen'){conf.view=conf.view==='top'?'split':'top';me.conf=conf;store.save();tc.d=0;wins.key='';if(scr==='lobby')lobby()}}
 $('bView').onclick=swapView;const tvSeen={};
 function tvVotes(){for(const p of peersP()){if(tvSeen[p.id]===undefined)tvSeen[p.id]=p.tv;else if(tvSeen[p.id]!==p.tv){tvSeen[p.id]=p.tv;swapView()}}}
@@ -768,6 +794,8 @@ function ruler(L,h){const R=$('rule');if(R.dataset.k!==h.rid+h.laps+innerWidth){
   const have=new Set();L.slice().reverse().forEach((e,i)=>{let u=R.querySelector(`[data-i="${CSS.escape(e.id)}"]`);if(!u){u=document.createElement('u');u.dataset.i=e.id;R.append(u)}have.add(e.id);if(u.textContent!==e.n)u.textContent=e.n;u.style.borderColor=COL[e.c];u.style.left=3+94*clamp(e.d/(h.laps*trk.L),0,1)+'%';u.style.zIndex=i});R.querySelectorAll('u').forEach(u=>have.has(u.dataset.i)||u.remove())}
 function resList(L){$('rL').innerHTML=L.slice(0,12).map((e,i)=>`<li class="${e.me?'me':''}"><span>${i+1}</span><i style="background:${COL[e.c]}"></i><span>${esc(e.n)}</span><span>${e.f?time(e.f):'їде'}</span></li>`).join('')}
 function uiTick(){const h=host(),t=hNow();
+  if($('say').classList.contains('p'))$('say').classList.toggle('lo',scr==='drive'&&!$('arch').hidden);$('say').style.visibility=scr==='drive'&&!$('opts').hidden?'hidden':'';
+  if(scr==='garage'&&tilt){const x=46+tiltV*44;$('bTilt2').style.background=`linear-gradient(90deg,var(--card) ${x}%,var(--red) ${x}%,var(--red) ${x+8}%,var(--card) ${x+8}%)`}
   if(scr==='garage'){const g=$('bGo'),r=remoteH;const ppl=peersP().length+1;
     const wait=!r&&net&&net.kind==='peer'&&net.since;if(wait)netMsg=net.step===3?'Екрана з кодом '+net.code+' не видно. Перевір код на телевізорі.':Date.now()-net.since>40000?'Ніяк не з\'єднаюся. Підключи телефон до того самого Wi-Fi, що й телевізор. (Код стану: '+net.ice+')':'З\'єдную з екраном '+net.code+'… Це може тривати до пів хвилини.';g.textContent=r?(r.ph==='race'?'Приєднатися до гонки':'Почати гонку'):wait?'Без телевізора, проти ботів':'Їхати проти ботів';g.classList.toggle('hot',!wait);
     $('net').textContent=r?(r.ph==='race'?'Гонка вже йде. Можна стартувати з хвоста.':'Екран на зв\'язку. Гравців: '+ppl+'. Старт може дати будь-хто.'+(r&&net&&net.via&&net.via!=='p2p'?' Зв\'язок через інтернет.':'')):netMsg||(CLAUDE?(net?'Екрана ще немає. Відкрий цю сторінку на телевізорі або ноутбуці.':"Шукаю інших…"):'Екрана ще немає. Відкрий цю сторінку на телевізорі й натисни «Це екран».');$('codeRow').hidden=CLAUDE||!!r}
@@ -788,7 +816,7 @@ addEventListener('keydown',e=>{if(e.code==='Enter'&&scr==='res'&&role==='screen'
 /* ───────── головний цикл ───────── */
 buildWorld(conf.tr>=0?conf.tr:floor(Date.now()/864e5)%TRACKS.length);UI('home');
 let pt=performance.now(),sendT=0,pfT=0,pfN=0;
-function frame(ts){requestAnimationFrame(frame);const dt=clamp((ts-pt)/1000,.001,.1);pt=ts;const now=Date.now();
+function frame(ts){requestAnimationFrame(frame);const dt=clamp((ts-pt)/1000,.001,.1);pt=ts;const now=Date.now();if(innerWidth!==vw||innerHeight!==vh)resize();
   try{
     if(nextNet&&!car&&!(H&&H.ph==='race')){net=nextNet;nextNet=null}
     findHost();
@@ -811,7 +839,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=clamp((ts-pt)/1000,.001
     const IW=innerWidth,IH=innerHeight,tags=(id)=>{for(const[k,m]of ents)m.tag.visible=k!==id};
     if(scr==='garage'){const b=$('stage').getBoundingClientRect();podium.rotation.y+=dt*.7;cam.fov=34;cam.aspect=b.width/b.height;cam.updateProjectionMatrix();const k=max(1,1.05/cam.aspect);cam.position.set(0,4.6*k,11.5*k);cam.lookAt(0,1.15,0);view(b.left,b.top,b.width,b.height,show)}
     else if(racing&&((scr==='tv'&&conf.view==='top')||(me.top&&role==='player'&&(scr==='drive'||scr==='res')&&car&&ents.get(myId())))){const tv=scr==='tv',hg=tv?IH-64:IH;let ms=tv?L.filter(e=>!e.f).map(e=>ents.get(e.id)):[ents.get(myId())];if(tv&&!ms.length)ms=L.map(e=>ents.get(e.id));
-      tags();topCam(ms.filter(Boolean),IW/hg,dt,tv?105:IW<IH?95:80,tv?640:120);carScale(true);view(0,0,IW,hg);carScale(false);carK=1}
+      tags();topCam(ms.filter(Boolean),IW/hg,dt,tv?105:IW<IH?95:80,tv?640:120,!tv&&me.ctl!==2);carScale(true);view(0,0,IW,hg);carScale(false);carK=1}
     else if(scr==='tv'&&wins.length&&racing){for(const w of wins){const m=ents.get(w.id);if(m){tags(w.id);aim(m,dt,w.w/w.h);nearTags(w.id);view(w.x,w.y,w.w,w.h)}}}
     else if((scr==='drive'||(scr==='res'&&role==='player'))&&car&&ents.get(myId())){tags(myId());const m=ents.get(myId());aim(m,dt,IW/IH);nearTags(myId());view(0,0,IW,IH)}
     else{camT+=dt*.07;scene.fog.near=max(260,scene.fog0[0]);scene.fog.far=max(760,scene.fog0[1]);tags();const wide=IW>IH;cam.fov=46;cam.aspect=IW/IH;cam.updateProjectionMatrix();const R=wide?235:300;cam.position.set(cos(camT)*R,wide?120:170,sin(camT)*R);cam.lookAt(0,wide?0:-75,0);if(!trk.th.void)scene.background=scene.haze;if(wide&&scr!=='res')cam.setViewOffset(IW,IH,-IW*.2,0,IW,IH);view(0,0,IW,IH);cam.clearViewOffset();scene.background=scene.sky}
