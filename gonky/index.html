@@ -166,6 +166,7 @@ p{margin:0}[hidden]{display:none!important}
 #tv .w .l small{display:block;font:700 clamp(14px,1.1vw,20px)/1.3 Rubik,sans-serif;margin-top:5px}
 #tv .w canvas{width:100%;height:100%;background:#0b5f52}
 #tv .w.mini{border:0;border-radius:18px}
+#flat{position:absolute;left:0;top:0;width:100%;height:calc(100% - 64px)}
 #bView{position:absolute;right:14px;top:12px;z-index:2;pointer-events:auto;background:#0b5f52d9;color:#fff}
 #lb{position:absolute;left:16px;top:14px;margin:0;padding:0;list-style:none;display:grid;gap:5px;font-weight:700;font-size:clamp(15px,1.3vw,24px)}#lb:empty{display:none}#lb li{display:flex;gap:10px;align-items:center;background:#0b5f52d9;border-radius:10px;padding:5px 14px 5px 8px}#lb i{width:.9em;height:.9em;border-radius:50%;border:2px solid #fff}
 #tv .blot{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 30% 40%,#14182e 0 13%,transparent 13.5%),radial-gradient(circle at 62% 55%,#14182e 0 17%,transparent 17.5%),radial-gradient(circle at 48% 22%,#14182e 0 9%,transparent 9.5%),radial-gradient(circle at 78% 28%,#14182e 0 8%,transparent 8.5%),radial-gradient(circle at 22% 72%,#14182e 0 10%,transparent 10.5%)}
@@ -182,7 +183,7 @@ p{margin:0}[hidden]{display:none!important}
   <div id="pair"><div class="seg" id="sLaps"><b>Кола</b></div><div class="seg" id="sBots"><b>Боти</b></div></div>
   <div class="row"><button id="bStart" class="go hot" style="flex:1">Старт</button><button id="bFull" class="go">На весь екран</button></div>
 </section>
-<div id="tv" hidden><button id="bView">Змінити вид (V)</button><ol id="lb"></ol><div id="wins"></div><div id="rule"></div></div>
+<div id="tv" hidden><button id="bView">Змінити вид (V)</button><ol id="lb"></ol><canvas id="flat" hidden></canvas><div id="wins"></div><div id="rule"></div></div>
 
 <script>addEventListener('error',function(e){if(window.KP||!e.message)return;var d=document.createElement('p');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9;background:#ec3f2b;color:#fff;padding:18px 24px;font-size:22px;font-weight:700';d.textContent='Цей браузер не запускає 3D-гру. Відкрий ту саму адресу на ноутбуці й під\'єднай його до телевізора кабелем HDMI.';document.body.appendChild(d)})</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -318,7 +319,8 @@ function botInput(c,t,zones,hz=[]){
 }
 
 /* ───────── 3D ───────── */
-const gl=new THREE.WebGLRenderer({canvas:$('gl'),antialias:!TV,powerPreference:'high-performance'});
+let NO3D=false,qual=1;                            // без WebGL гра йде на пласкій карті
+const gl=(()=>{try{return new THREE.WebGLRenderer({canvas:$('gl'),antialias:!TV,powerPreference:'high-performance'})}catch(e){NO3D=true;const f=()=>{};return{shadowMap:{},setScissorTest:f,setPixelRatio:f,setSize:f,setViewport:f,setScissor:f,render:f,info:{render:{calls:0}}}}})();
 gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false;gl.setScissorTest(true);
 const scene=new THREE.Scene(),show=new THREE.Scene(),cam=new THREE.PerspectiveCamera(64,1,.8,900);
 show.background=new THREE.Color('#0d7a68');scene.haze=new THREE.Color();
@@ -541,7 +543,7 @@ function view(x,y,w,h,s=scene){const H=innerHeight;gl.setViewport(x,H-y-h,w,h);g
 // подіум у гаражі
 const podium=new THREE.Group();show.add(podium);{const b=Bake();b.add(cyl(3.6,3.9,.5,40),'#e6b46c',0,-.25,0).add(cyl(3.2,3.2,.06,40),WH,0,.02,0);podium.add(new THREE.Mesh(b.geo(),lam))}
 const shown=new THREE.Mesh(vehGeo(me.v,me.c),lam);podium.add(shown);
-function resize(){gl.setPixelRatio(TV?min(1,1280/innerWidth):min(devicePixelRatio||1,innerWidth>1000?1.25:1.75));gl.setSize(innerWidth,innerHeight,false)}
+function resize(){gl.setPixelRatio(qual*(TV?min(1,1280/innerWidth):min(devicePixelRatio||1,innerWidth>1000?1.25:1.75)));gl.setSize(innerWidth,innerHeight,false)}
 addEventListener('resize',resize);resize();{const q=innerWidth>1000&&!TV?4096:2048;sun.shadow.mapSize.set(q,q)};
 
 /* ───────── зв'язок ───────── */
@@ -667,7 +669,7 @@ function engine(v){if(!ac||ac.state!=='running')return;if(!eng){const o=ac.creat
 
 /* ───────── екрани ───────── */
 let scr='home',lastN=null,flashT=0,msgK=null;
-function UI(s){scr=s;$('home').hidden=s!=='home';$('garage').hidden=$('stage').hidden=s!=='garage';$('drive').hidden=s!=='drive';$('res').hidden=s!=='res';$('lobby').hidden=s!=='lobby';$('tv').hidden=!(role==='screen'&&s==='tv');$('top').hidden=!(s==='home'||s==='lobby');$('rB').hidden=role!=='player';if(s==='garage')garage();if(s==='lobby')lobby();$('map').classList.remove('big');uiT=0}
+function UI(s){scr=s;$('home').hidden=s!=='home';$('garage').hidden=$('stage').hidden=s!=='garage';$('drive').hidden=s!=='drive';$('res').hidden=s!=='res';$('lobby').hidden=s!=='lobby';$('tv').hidden=!(role==='screen'&&s==='tv');$('top').hidden=!(s==='home'||s==='lobby');$('rB').hidden=role!=='player';if(s==='garage')garage();if(s==='lobby')lobby();$('map').classList.toggle('big',NO3D&&s==='drive');uiT=0}
 function flash(t,ms=1800,n){$('say').className=n?'n':'';$('say').textContent=t;flashT=Date.now()+ms}
 function shape(i){if(shape[i])return shape[i];const c=new THREE.CatmullRomCurve3(TRACKS[i].p.map(a=>new THREE.Vector3(...a)),true,'centripetal').getSpacedPoints(70);const x=c.map(p=>p.x),z=c.map(p=>p.z),a=min(...x),b=max(...x),d=min(...z),e=max(...z),k=min(84/(b-a),50/(e-d));return shape[i]='M'+c.map(p=>round(50+(p.x-(a+b)/2)*k)+' '+round(32+(p.z-(d+e)/2)*k)).join('L')+'Z'}
 function mapCards(el,sel,any,cb){const k=sel+any;if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=`<button data-m="-1" aria-pressed="${sel<0}" style="--c:#14231f"><svg viewBox="0 0 100 64"><text x="50" y="47" text-anchor="middle" font-size="42" font-weight="900" fill="#fff">?</text></svg>${any}</button>`+TRACKS.map((t,i)=>`<button data-m="${i}" aria-pressed="${i===sel}" style="--c:${t.c}"><svg viewBox="0 0 100 64"><path d="${shape(i)}" fill="none" stroke="#fffdf6" stroke-width="5" stroke-linejoin="round"/></svg>${t.n}</button>`).join('')}
@@ -723,7 +725,7 @@ label();
 const time=ms=>{const s=ms/1000;return floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 let uiT=0,wins=[];
 function layout(n){const asp=innerWidth/(innerHeight-64);let c=1,r=1;if(asp>1){if(n===2)c=2;else if(n<=4&&n>2){c=2;r=2}else if(n<=6&&n>4){c=3;r=2}else if(n<=9&&n>6){c=r=3}else if(n>9){c=4;r=3}}else{r=n;if(n>4){c=2;r=Math.ceil(n/2)}}return{c,r}}
-function tvTick(L,h){const top=conf.view==='top';$('lb').innerHTML=top?L.map((e,i)=>`<li>${i+1}<i style="background:${COL[e.c]}"></i>${esc(e.n)}</li>`).join(''):'';$('wins').hidden=top;if(top){ruler(L,h);return}const hum=L.filter(e=>!e.bot).sort((a,b)=>a.id<b.id?-1:1),vs=(hum.length?hum:L.slice().sort((a,b)=>a.id<b.id?-1:1).slice(0,4)).slice(0,12),n=max(1,vs.length),{c,r}=layout(n),H1=innerHeight-64,key=vs.map(e=>e.id+e.n).join()+c+r+innerWidth+innerHeight;
+function tvTick(L,h){const top=NO3D||conf.view==='top';$('lb').innerHTML=top?L.map((e,i)=>`<li>${i+1}<i style="background:${COL[e.c]}"></i>${esc(e.n)}</li>`).join(''):'';$('wins').hidden=top;if(top){ruler(L,h);return}const hum=L.filter(e=>!e.bot).sort((a,b)=>a.id<b.id?-1:1),vs=(hum.length?hum:L.slice().sort((a,b)=>a.id<b.id?-1:1).slice(0,4)).slice(0,12),n=max(1,vs.length),{c,r}=layout(n),H1=innerHeight-64,key=vs.map(e=>e.id+e.n).join()+c+r+innerWidth+innerHeight;
   if(key!==wins.key){wins=[];wins.key=key;$('wins').innerHTML='';for(let i=0;i<c*r;i++){const d=document.createElement('div'),x=floor(innerWidth*(i%c)/c),y=floor(H1*floor(i/c)/r),w=floor(innerWidth/c),hh=floor(H1/r);if(i>n)break;d.className='w';if(n<=2&&i===0)d.style.border='0';d.style.cssText+=`;left:${x}px;top:${y}px;width:${w}px;height:${hh}px`;if(i<n){d.innerHTML='<div class="blot" hidden></div><div class="l"></div>';wins.push({id:vs[i]&&vs[i].id,x,y,w,h:hh,l:d.lastChild,bl:d.firstChild})}else{d.innerHTML='<canvas></canvas>';wins.cv=d.firstChild}$('wins').append(d)}
     if(!wins.cv){const d=document.createElement('div');d.className='w mini';const s=min(260,H1*.3);d.style.cssText=`width:${s}px;height:${s}px;right:16px;bottom:80px`;if(n===1){d.innerHTML='<canvas></canvas>';$('wins').append(d);wins.cv=d.firstChild}}}
   for(const w of wins){const i=L.findIndex(e=>e.id===w.id),e=L[i];if(e){w.l.innerHTML=`${i+1}. ${esc(e.n)}<small>${e.f?'Фініш '+time(e.f):'Коло '+clamp(floor(e.d/trk.L)+1,1,h.laps)+' з '+h.laps+', '+round(e.sp*3.6)+' км/год'}</small>`;w.l.parentNode.style.borderColor=COL[e.c];w.bl.hidden=!(e.b&256)}}
@@ -752,7 +754,7 @@ addEventListener('keydown',e=>{if(e.code==='Enter'&&scr==='res'&&role==='screen'
 
 /* ───────── головний цикл ───────── */
 buildWorld(conf.tr>=0?conf.tr:floor(Date.now()/864e5)%TRACKS.length);UI('home');
-let pt=performance.now(),sendT=0;
+let pt=performance.now(),sendT=0,pfT=0,pfN=0;
 function frame(ts){requestAnimationFrame(frame);const dt=clamp((ts-pt)/1000,.001,.1);pt=ts;const now=Date.now();
   try{
     if(nextNet&&!car&&!(H&&H.ph==='race')){net=nextNet;nextNet=null}
@@ -770,6 +772,8 @@ function frame(ts){requestAnimationFrame(frame);const dt=clamp((ts-pt)/1000,.001
     if(scr==='drive'&&car){ndl.setAttribute('transform',me.ctl===2?`translate(${inp.touch?inp.jx*34:0} ${inp.touch?inp.jy*34:0})`:'rotate('+(inp.s*80).toFixed(1)+')');ptx.textContent=car.dr?(car.charge>.55?'відпускай!':'дрифт'):car.inv>0?'навпаки!':car.auto>0?'кіт веде':me.ctl===2?'':tilt?'нахиляй':'тягни'}
     if(!ink.hidden&&(scr!=='drive'||now>inkT||!car||car.ink<=0))ink.hidden=true;
     engine(car&&scr==='drive'?car.sp:0);
+    if(NO3D){const fl=$('flat');fl.hidden=scr!=='tv';document.body.style.background=trk.th.c;if(scr==='tv'&&racing)drawMap(fl,L,h.z,true)}
+    else if(scr==='tv'||scr==='drive'){pfT+=dt;pfN++;if(pfT>3){const fps=pfN/pfT;pfT=pfN=0;if(fps<24&&!document.hidden){if(qual>.5){qual*=.8;resize()}else if(scr==='tv'&&conf.view==='split'&&wins.length>1)swapView()}}}
     // малюємо
     const IW=innerWidth,IH=innerHeight,tags=(id)=>{for(const[k,m]of ents)m.tag.visible=k!==id};
     if(scr==='garage'){const b=$('stage').getBoundingClientRect();podium.rotation.y+=dt*.7;cam.fov=34;cam.aspect=b.width/b.height;cam.updateProjectionMatrix();const k=max(1,1.05/cam.aspect);cam.position.set(0,4.6*k,11.5*k);cam.lookAt(0,1.15,0);view(b.left,b.top,b.width,b.height,show)}
