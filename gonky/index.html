@@ -585,19 +585,19 @@ const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hi
 function relay(code,tv,got){const cs=[],T='krutyi1/'+code;const go=()=>BROKERS.forEach((u,i)=>{try{const c=mqtt.connect(u,{clean:true,keepalive:20,reconnectPeriod:4000,connectTimeout:8000,clientId:'kr'+Math.random().toString(36).slice(2,14)});c.on('connect',()=>c.subscribe(T+(tv?'/c':'/s')));c.on('error',()=>{});c.on('message',(t,b)=>{try{got(JSON.parse(b.toString()),i)}catch(e){}});cs[i]=c}catch(e){}});
   if(window.mqtt)go();else{const e=document.createElement('script');e.src='mqtt.min.js';e.onload=go;document.head.append(e)}
   return{pub(o,only){const m=JSON.stringify(o);cs.forEach((c,i)=>{if(c&&c.connected&&(only==null||only.has(i)))c.publish(T+(tv?'/s':'/c'),m)})},up:()=>cs.some(c=>c&&c.connected),end(){cs.forEach(c=>c&&c.end(true))}}}
-async function peerHost(code){try{await loadPeer()}catch(e){}const conns=new Map(),data={};let pr=null,ok=false,tm=0,rt=0,done=false;const rs={},rl=relay(code,true,(m,i)=>{const id=String(m.i||'').slice(0,40);if(!id||conns.has(id)||!m.d)return;if(!rs[id]&&Object.keys(rs).length>14)return;data[id]=m.d;rs[id]={t:Date.now(),b:i}});
+async function peerHost(code){try{await loadPeer()}catch(e){}const conns=new Map(),data={},has=id=>{for(const c of conns.values())if(c.peer===id&&c.open)return true;return false};let pr=null,ok=false,tm=0,rt=0,done=false;const rs={},rl=relay(code,true,(m,i)=>{const id=String(m.i||'').slice(0,40);if(!id||has(id)||!m.d)return;if(!rs[id]&&Object.keys(rs).length>14)return;data[id]=m.d;rs[id]={t:Date.now(),b:i}});
   const again=()=>{clearTimeout(tm);tm=setTimeout(open,3000)},open=()=>{if(!window.Peer||done)return;if(pr)pr.destroy();ok=false;pr=new Peer('krutyi-'+code,PEER_OPT);
     pr.on('open',()=>ok=true);pr.on('disconnected',()=>{ok=false;const p=pr;setTimeout(()=>{if(!p.destroyed)try{p.reconnect()}catch(e){again()}},1500)});
     pr.on('error',e=>{if(/unavailable-id|network|server|socket/.test(e.type))again()});
-    pr.on('connection',c=>{c.on('open',()=>{c.seen=Date.now();conns.set(c.peer,c)});c.on('data',d=>{data[c.peer]=d;c.seen=Date.now()});c.on('close',()=>{conns.delete(c.peer);delete data[c.peer]})})};open();
-  return{kind:'peer',code,id:'krutyi-'+code,close(){done=true;clearTimeout(tm);if(pr)pr.destroy();rl.end()},get ok(){return ok||conns.size>0||rl.up()},peers:()=>data,rate:33,send(){const all={...data,[this.id]:mine},t=Date.now();for(const[k,c]of conns){if(c.seen&&t-c.seen>7000){c.close();conns.delete(k);delete data[k];continue}if(c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<50000))c.send(all)}
-    const on=new Set();for(const k in rs){if(conns.has(k))delete rs[k];else if(t-rs[k].t>7000){delete rs[k];delete data[k]}else on.add(rs[k].b)}if(on.size&&t-rt>95){rt=t;rl.pub(all,on)}}}}
+    pr.on('connection',c=>{c.on('open',()=>{c.seen=Date.now();conns.set(c.connectionId,c)});c.on('data',d=>{data[c.peer]=d;c.seen=Date.now()});c.on('close',()=>{conns.delete(c.connectionId);if(!has(c.peer)&&!rs[c.peer])delete data[c.peer]})})};open();
+  return{kind:'peer',code,id:'krutyi-'+code,close(){done=true;clearTimeout(tm);if(pr)pr.destroy();rl.end()},get ok(){return ok||conns.size>0||rl.up()},peers:()=>data,rate:33,send(){const all={...data,[this.id]:mine},t=Date.now();for(const[k,c]of conns){if(c.seen&&t-c.seen>7000){conns.delete(k);try{c.close()}catch(e){}if(!has(c.peer))delete data[c.peer];continue}if(c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<50000))c.send(all)}
+    const on=new Set();for(const k in rs){if(has(k))delete rs[k];else if(t-rs[k].t>7000){delete rs[k];delete data[k]}else on.add(rs[k].b)}if(on.size&&t-rt>95){rt=t;rl.pub(all,on)}}}}
 async function peerJoin(code){try{await loadPeer()}catch(e){}const ID='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);let data={},c=null,last=0,born=0,stop=false,pr=null,pb=0,rl=null,rb=null,rt=0,pl=0;
   const n={kind:'peer',code,id:ID,sig:false,since:Date.now(),step:0,get via(){return Date.now()-pl<3000?'p2p':rb==null?'':'mqtt'+rb},get ice(){const q=c&&c.peerConnection;return n.step+(rl?rl.up()?'r':'x':'')+(q?'-'+q.signalingState+'-'+q.iceConnectionState+'-'+q.iceGatheringState:'')},get ok(){return Date.now()-last<3000},peers(){return this.ok?data:{}},rate:33,send(){if(c&&c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<20000))c.send(mine);else if(rl&&Date.now()-rt>95){rt=Date.now();rl.pub({i:ID,d:mine},rb==null?null:new Set([rb]))}},close(){stop=true;if(rl)rl.end();if(pr)pr.destroy()}};
   // спроби не обриваємо: на деяких мережах з'єднання відкривається за 15–30 секунд; перемагає перше
   let tries=[];
   const dial=()=>{if(stop||Date.now()-pl<3000||!n.sig||pr.disconnected)return;tries=tries.filter(k=>!k.dead);if((tries.length&&Date.now()-born<15000)||tries.length>3)return;const k=pr.connect('krutyi-'+code,{reliable:true,serialization:'json'});if(!k)return;born=k.born=Date.now();tries.push(k);if(!c||c.dead)c=k;
-    k.on('open',()=>{n.step=2;if(!c||!c.open||c.dead)c=k;const w=c;tries.forEach(o=>{if(o!==w)try{o.close()}catch(e){}});tries=[w]});k.on('data',d=>{const o={...d};delete o[n.id];data=o;last=pl=Date.now()});const x=()=>{k.dead=1};k.on('close',x);k.on('error',x);setTimeout(()=>{if(!k.open&&!k.dead){k.dead=1;try{k.close()}catch(e){}}},60000)};
+    k.on('open',()=>{n.step=2;if(!c||!c.open||c.dead||Date.now()-pl>2500)c=k;const w=c;tries.forEach(o=>{if(o!==w)try{o.close()}catch(e){}});tries=[w]});k.on('data',d=>{const o={...d};delete o[n.id];data=o;last=pl=Date.now()});const x=()=>{k.dead=1};k.on('close',x);k.on('error',x);setTimeout(()=>{if(!k.open&&!k.dead){k.dead=1;try{k.close()}catch(e){}}},60000)};
   const start=()=>{pb=Date.now();if(!window.Peer)return;if(pr)pr.destroy();n.sig=false;pr=new Peer(ID,PEER_OPT);pr.on('open',()=>{n.sig=true;n.step=1;dial()});pr.on('error',e=>{if(e.type==='peer-unavailable'){n.step=3;tries.forEach(k=>k.dead=1)}else if(!n.ok&&pr.destroyed)pb=0})};start();
   const iv=setInterval(()=>{if(stop)return clearInterval(iv);if(Date.now()-pl<3000)return;if(!rl&&Date.now()-n.since>5000)rl=relay(code,false,(d,i)=>{if(Date.now()-pl<3000)return;rb=i;const o={...d};delete o[ID];data=o;last=Date.now()});if(rb!=null&&Date.now()-last>5000)rb=null;if(!pr||(!n.sig||pr.destroyed)&&Date.now()-pb>9000)start();else if(n.sig){if(pr.disconnected)try{pr.reconnect()}catch(e){}else dial()}},1500);return n}
 // дані з інших телефонів перевіряємо, перш ніж показати
@@ -607,8 +607,10 @@ function cleanH(h){if(!h||typeof h!=='object'||!Array.isArray(h.b)||!Array.isArr
   return{...h,tr:num(h.tr,0,TRACKS.length-1)|0,laps:num(h.laps,1,9)|0,st:num(h.st,0,1e15),now:num(h.now,0,1e15),t0:num(h.t0,0,1e15),rid:String(h.rid||''),g:h.g.slice(0,24).map(String),b:h.b.slice(0,8).map(r=>Array.isArray(r)?r.map(v=>num(v,-1e9,1e9)):[]),e:(Array.isArray(h.e)?h.e:[]).slice(0,12).filter(Array.isArray).map(e=>[num(e[0],0,1e9),num(e[1],0,9)|0,String(e[2]),String(e[3]),num(e[4],0,1e15),num(e[5],0,1e15),num(e[6],-200,1e5),num(e[7],-200,1e5)]),z:h.z.slice(0,14).filter(Array.isArray).map(z=>[num(z[0],0,1e5),num(z[1],-8,8),num(z[2],0,4)|0,String(z[3]||'').slice(0,12),num(z[4],0,1e9)]),m:Array.isArray(h.m)?[num(h.m[0],0,1e9),String(h.m[1]).slice(0,60)]:null}}
 const seen=new Map();                             // коли востаннє оновився кожен віддалений об'єкт
 function peersP(){const o=[];if(net)for(const[id,d]of Object.entries(net.peers())){const p=cleanP(d&&d.p);if(p){p.id=id;let s=seen.get(id);if(!s||s.q!==p.q)seen.set(id,s={q:p.q,at:Date.now()});p.at=s.at;if(Date.now()-s.at<8000)o.push(p)}}return o}
-let remoteH=null,clk={id:null,off:null,hist:[]};
+let lastH=null,lastHt=0,keep=null,remoteH=null,clk={id:null,off:null,hist:[]};
 function findHost(){remoteH=null;if(net)for(const[id,d]of Object.entries(net.peers())){const h=cleanH(d&&d.h);if(h){h.id=id;let s=seen.get('h'+id);if(!s||s.q!==h.now)seen.set('h'+id,s={q:h.now,at:Date.now(),nw:1});h.at=s.at;if(Date.now()-s.at<6000&&(!remoteH||h.t0<remoteH.t0))remoteH=h}}
+  // коротка втрата зв'язку не викидає з гонки: до 15 секунд їдемо за останніми даними
+  if(remoteH){lastH=remoteH;lastHt=Date.now()}else if(car&&!H&&lastH&&lastH.rid===rid&&Date.now()-lastHt<15000){remoteH=lastH;return}
   if(remoteH){if(clk.id!==remoteH.id)clk={id:remoteH.id,hist:[]};const s=seen.get('h'+remoteH.id);if(s.nw){s.nw=0;clk.hist.push(Date.now()-remoteH.now);if(clk.hist.length>120)clk.hist.shift();clk.off=min(...clk.hist)}}}
 const hNow=()=>H||!remoteH?Date.now():Date.now()-clk.off;
 const host=()=>H||remoteH;
@@ -647,8 +649,8 @@ function hostTick(dt){const t=Date.now();H.now=t;
     const hum=L.filter(e=>!e.bot),act=L.filter(e=>!e.f);
     if(go&&t-H.st>9000&&act.length>1&&!H.ar&&t-(hs.lastA||H.st)>8500){const last=act[act.length-1];if(act[0].d-last.d>6){if(last.bot)build(floor(Math.random()*3),last,L);else{H.ar={i:last.id,k:hs.zid+1000*(hs.msg+1),u:t+7000}}}}
     if(H.ar){const p=ps.find(p=>p.id===H.ar.i),e=L.find(e=>e.id===H.ar.i);if(p&&p.act&&p.act[0]===H.ar.k&&e)build(p.act[1],e,L);else if(t>H.ar.u||!e){H.ar=null;hs.lastA=t-4000}}
-    const fin=hum.filter(e=>e.f);if(fin.length&&!hs.first)hs.first=t;
-    const pool=hum.length?hum:bots;if(go&&t-H.st>4000&&(pool.every(e=>e.f)||(hs.first&&t-hs.first>30000)||(hs.had&&!hum.length))){H.ph='end';hs.end=t;H.ar=null}
+    if(hum.length||!hs.seenH||hs.seenH<H.st)hs.seenH=t;const fin=hum.filter(e=>e.f);if(fin.length&&!hs.first)hs.first=t;
+    const pool=hum.length?hum:bots;if(go&&t-H.st>4000&&(pool.every(e=>e.f)||(hs.first&&t-hs.first>30000)||(hs.had&&!hum.length&&t-hs.seenH>15000))){H.ph='end';hs.end=t;H.ar=null}
   }else if(H.ph==='end'&&t-hs.end>40000)H.ph='lobby';
 }
 
@@ -661,7 +663,7 @@ function entries(){const h=host(),o=[];if(!h||!h.rid)return o;
   if(car&&rid===h.rid)o.push({id:myId(),n:me.name,v:me.v,c:me.c,d:car.d,x:car.x,y:car.psi,sp:car.sp,b:flags(car),h:car.hgt,f:car.f,me:1,local:1});
   return o.sort((a,b)=>(a.f||1e9)-(b.f||1e9)||b.d-a.d)}
 function enterRace(h){if(!trk||trk.ti!==h.tr)buildWorld(h.tr);let i=h.g.indexOf(myId());if(i<0)i=h.g.length;car=newCar(me.v,me.up.slice(),i);if(h.g.indexOf(myId())<0&&hNow()>h.st+4000){const L=entries();car.d=L.length?max(-7,min(...L.map(e=>e.d))-10):-7}
-  rid=h.rid;inp.s=0;lastN=null;UI('drive')}
+  if(keep&&keep.rid===h.rid&&!keep.car.f)car=keep.car;keep={rid:h.rid,car};rid=h.rid;inp.s=0;lastN=null;UI('drive')}
 function leaveRace(){car=null;rid='';if(H&&!H.scr)H=null;UI('garage')}
 function finish(){if(doneRid===rid)return;doneRid=rid;const L=entries(),p=L.findIndex(e=>e.me),won=PRIZE[min(p,7)];me.coins+=won+car.bolts;store.save();
   $('rT').textContent=['Перемога!','Друге місце','Третє місце'][p]||(p+1)+'-те місце';$('rP').textContent='Болти: +'+(won+car.bolts)+' ('+won+' за місце, '+car.bolts+' зібрано). Витрать їх у гаражі.';UI('res')}
