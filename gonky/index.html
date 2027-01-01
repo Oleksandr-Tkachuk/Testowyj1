@@ -35,7 +35,7 @@ p{margin:0}[hidden]{display:none!important}
 #home small{font-weight:400;font-size:14px;opacity:.85}
 #home p{max-width:62ch}
 #top{position:fixed;top:10px;right:10px;z-index:4;display:flex;gap:6px}
-@media (orientation:landscape) and (max-height:560px){#home{right:auto;top:0;width:min(56vw,520px);border-radius:0 28px 28px 0;align-content:center}#home h1{font-size:32px}}
+@media (orientation:landscape) and (max-height:560px){#home{right:auto;top:0;width:min(56vw,520px);border-radius:0 28px 28px 0;align-content:start;align-content:safe center;overflow:auto}#home h1{font-size:32px}}
 </style>
 <div id="top"><claude-people></claude-people><claude-share></claude-share></div>
 <section id="home" class="sheet">
@@ -71,7 +71,7 @@ p{margin:0}[hidden]{display:none!important}
 .maps button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),inset 0 0 0 2px #fff}.maps svg{display:block;width:100%}
 #mTxt,#sTxt{font-size:15px;margin-top:6px;min-height:1.45em}
 #coins{font-weight:700;white-space:nowrap}
-#net{font-size:15px}
+#net{font-size:15px;font-weight:700}
 #bGo{position:sticky;bottom:16px;box-shadow:0 0 0 16px var(--pencil)}
 #codeRow input{width:120px;height:48px;border:0;border-radius:12px;text-align:center;font-size:20px;font-weight:700;text-transform:uppercase;background:var(--card)}
 @media (orientation:landscape) and (max-height:620px){#garage{top:0;left:42%;border-radius:26px 0 0 26px}#stage{right:58%;height:100%}}
@@ -79,19 +79,19 @@ p{margin:0}[hidden]{display:none!important}
 </style>
 <div id="stage" hidden>
   <h2 id="vName"></h2>
-  <button class="back" id="bHome">Назад</button>
+  <button class="back" id="bHome">Головне меню</button>
   <button class="arr" id="prev" aria-label="Попередній транспорт">◀</button>
   <button class="arr" id="next" aria-label="Наступний транспорт">▶</button>
 </div>
 <section id="garage" class="sheet" hidden>
+  <p id="net"></p>
+  <div class="row" id="codeRow" hidden><input id="code" maxlength="4" aria-label="Код екрана" placeholder="КОД" autocomplete="off"><button id="bCode">З'єднати з екраном</button></div>
   <p id="vTxt"></p>
   <div id="stat"></div>
   <div class="row"><input id="name" maxlength="12" aria-label="Ім'я" placeholder="Твоє ім'я" autocomplete="off"><span id="coins"></span></div>
   <div id="cols" role="group" aria-label="Колір"></div>
   <div><div class="maps" id="gMaps"></div><p id="mTxt"></p></div>
   <div class="ups" id="ups"></div>
-  <div class="row" id="codeRow" hidden><input id="code" maxlength="4" aria-label="Код екрана" placeholder="КОД" autocomplete="off"><button id="bCode">З'єднати з екраном</button></div>
-  <p id="net"></p>
   <button id="bTilt2"></button>
   <button id="bGo" class="go hot"></button>
 </section>
@@ -132,7 +132,7 @@ p{margin:0}[hidden]{display:none!important}
   <svg id="pro" viewBox="-110 -104 220 118" aria-hidden="true"></svg>
   <button id="map" aria-label="Збільшити карту"><canvas width="512" height="512"></canvas></button>
   <button id="bMenu">Меню</button>
-  <div id="opts" hidden><button id="bTop"></button><button id="bTilt"></button><button id="bTv">Телевізор: змінити вид</button><button id="bSnd">Звук: так</button><button id="bExit">Вийти</button></div>
+  <div id="opts" hidden><button id="bTop"></button><button id="bTilt"></button><button id="bTv">Телевізор: змінити вид</button><button id="bSnd">Звук: так</button><button id="bExit">Вийти в гараж</button><button id="bMain">Головне меню</button></div>
   <div id="warn" hidden></div>
   <div id="btns"><button id="bItem" class="empty" aria-label="Застосувати предмет"></button><button id="bNitro">Нітро<br><span id="nN">1</span></button><button id="bDrift">Дрифт</button></div>
   <div id="arch" hidden><b>Ти останній, отже ти архітектор. Будуй!</b><div>
@@ -152,14 +152,17 @@ p{margin:0}[hidden]{display:none!important}
 <section id="res" class="sheet" hidden><h2 id="rT"></h2><p id="rP"></p><ol id="rL"></ol><div class="row" id="rB"><button id="bAgain" class="go hot">Ще гонка</button><button id="bGar" class="go">Гараж</button></div></section>
 
 <style>
-#lobby{left:0;top:0;bottom:0;width:min(48vw,760px);padding:clamp(14px,2vw,36px);display:grid;gap:clamp(8px,1.5vh,20px);align-content:center;overflow:auto}
-#sMaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}#sMaps button{width:auto}#pair{display:flex;gap:8px 28px;flex-wrap:wrap}@media(min-width:761px){#sMaps{grid-template-columns:repeat(6,1fr);gap:6px}#sMaps svg{width:80%;margin:auto}#pair .seg b{min-width:0}}#lobby h1{font-size:clamp(26px,3vw,50px)}
-#qr{width:min(19vh,190px);background:#fff;border-radius:16px;padding:10px;flex:none}#qr svg{display:block;width:100%;height:auto}
-#qr:empty{display:none}
+#lobby{left:0;top:0;bottom:0;width:min(56vw,980px);padding:clamp(12px,2vw,40px);overflow:auto;display:flex;flex-direction:column}
+#lbin{margin:auto 0;width:100%}#lMain,#lSet{display:grid;gap:clamp(8px,1.6vh,22px)}
+#lobby h1{font-size:clamp(26px,3.4vw,60px)}
+#join{display:flex;gap:clamp(12px,2vw,32px);align-items:center}
+#qr{width:min(46vh,24vw);background:#fff;border-radius:16px;padding:clamp(8px,1vw,16px);flex:none}#qr svg{display:block;width:100%;height:auto}
+#qr:empty{display:none}#lSet button.go{width:100%}
+#sMaps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sMaps button{width:auto}#sMaps svg{width:64%;margin:auto}#pair{display:flex;gap:8px 28px;flex-wrap:wrap}#pair .seg b{min-width:0}
 #joinTxt{font-size:clamp(15px,1.3vw,20px)}#joinTxt b{font:900 clamp(30px,4vw,60px)/1 var(--head);display:block;margin-top:6px;letter-spacing:.06em}
 .pl{display:flex;flex-wrap:wrap;gap:8px}.pl span{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 12px;font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg b{min-width:72px}.seg button{min-height:40px;padding:4px 14px;background:#fff6}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-@media (max-width:760px){#lobby{width:auto;right:0;top:30%;border-radius:26px 26px 0 0;align-content:start}}
+@media (max-width:760px){#lobby{width:auto;right:0;top:22%;border-radius:26px 26px 0 0}#qr{width:min(40vw,200px)}}
 #tv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;color:#fff}
 #tv .w{position:absolute;border:3px solid #fffdf6;overflow:hidden}
 #tv .w .l{position:absolute;left:8px;top:8px;background:#0b5f52c9;border-radius:12px;padding:8px 14px;font:900 clamp(18px,2.4vw,44px)/1 var(--head);text-shadow:0 3px 0 #0007}
@@ -167,23 +170,29 @@ p{margin:0}[hidden]{display:none!important}
 #tv .w canvas{width:100%;height:100%;background:#0b5f52}
 #tv .w.mini{border:0;border-radius:18px}
 #flat{position:absolute;left:0;top:0;width:100%;height:calc(100% - 64px)}
-#bView{position:absolute;right:14px;top:12px;z-index:2;pointer-events:auto;background:#0b5f52d9;color:#fff}
+#tvb{position:absolute;right:14px;top:12px;z-index:2;display:flex;gap:8px}#tvb button{pointer-events:auto;background:#0b5f52d9;color:#fff}
 #lb{position:absolute;left:16px;top:14px;margin:0;padding:0;list-style:none;display:grid;gap:5px;font-weight:700;font-size:clamp(15px,1.3vw,24px)}#lb:empty{display:none}#lb li{display:flex;gap:10px;align-items:center;background:#0b5f52d9;border-radius:10px;padding:5px 14px 5px 8px}#lb i{width:.9em;height:.9em;border-radius:50%;border:2px solid #fff}
 #tv .blot{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 30% 40%,#14182e 0 13%,transparent 13.5%),radial-gradient(circle at 62% 55%,#14182e 0 17%,transparent 17.5%),radial-gradient(circle at 48% 22%,#14182e 0 9%,transparent 9.5%),radial-gradient(circle at 78% 28%,#14182e 0 8%,transparent 8.5%),radial-gradient(circle at 22% 72%,#14182e 0 10%,transparent 10.5%)}
 #rule{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--pencil);color:var(--ink)}
 #rule svg{width:100%;height:100%;display:block}
 #rule u{position:absolute;top:6px;text-decoration:none;transform:translateX(-50%);background:var(--card);border-radius:8px;padding:1px 8px;font-weight:700;font-size:14px;border:3px solid;white-space:nowrap;transition:left .25s linear}
 </style>
-<section id="lobby" class="sheet" hidden>
-  <h1>Крутий поворот</h1>
-  <div class="row" style="gap:18px"><div id="qr"></div><p id="joinTxt"></p></div>
-  <div class="pl" id="pls"></div>
-  <div><div class="maps" id="sMaps"></div><p id="sTxt"></p></div>
-  <div class="seg" id="sView"><b>Вид</b></div>
-  <div id="pair"><div class="seg" id="sLaps"><b>Кола</b></div><div class="seg" id="sBots"><b>Боти</b></div></div>
-  <div class="row"><button id="bStart" class="go hot" style="flex:1">Старт</button><button id="bFull" class="go">На весь екран</button></div>
-</section>
-<div id="tv" hidden><button id="bView">Змінити вид (V)</button><ol id="lb"></ol><canvas id="flat" hidden></canvas><div id="wins"></div><div id="rule"></div></div>
+<section id="lobby" class="sheet" hidden><div id="lbin">
+  <div id="lMain">
+    <h1>Крутий поворот</h1>
+    <div id="join"><div id="qr"></div><p id="joinTxt"></p></div>
+    <div class="pl" id="pls"></div>
+    <div class="row"><button id="bStart" class="go hot" style="flex:2">Старт</button><button id="bSet" class="go" style="flex:1">Налаштування</button></div>
+    <div class="row"><button id="bFull" style="flex:1">На весь екран</button><button id="bLHome" style="flex:1">Головне меню</button></div>
+  </div>
+  <div id="lSet" hidden>
+    <div><div class="maps" id="sMaps"></div><p id="sTxt"></p></div>
+    <div class="seg" id="sView"><b>Вид</b></div>
+    <div id="pair"><div class="seg" id="sLaps"><b>Кола</b></div><div class="seg" id="sBots"><b>Боти</b></div></div>
+    <button id="bSetOk" class="go hot">Готово, назад до QR</button>
+  </div>
+</div></section>
+<div id="tv" hidden><div id="tvb"><button id="bView">Змінити вид</button><button id="bStop">Меню</button></div><ol id="lb"></ol><canvas id="flat" hidden></canvas><div id="wins"></div><div id="rule"></div></div>
 
 <script>addEventListener('error',function(e){if(window.KP||!e.message)return;var d=document.createElement('p');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:9;background:#ec3f2b;color:#fff;padding:18px 24px;font-size:22px;font-weight:700';d.textContent='Цей браузер не запускає 3D-гру. Відкрий ту саму адресу на ноутбуці й під\'єднай його до телевізора кабелем HDMI.';document.body.appendChild(d)})</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -543,7 +552,7 @@ function view(x,y,w,h,s=scene){const H=innerHeight;gl.setViewport(x,H-y-h,w,h);g
 // подіум у гаражі
 const podium=new THREE.Group();show.add(podium);{const b=Bake();b.add(cyl(3.6,3.9,.5,40),'#e6b46c',0,-.25,0).add(cyl(3.2,3.2,.06,40),WH,0,.02,0);podium.add(new THREE.Mesh(b.geo(),lam))}
 const shown=new THREE.Mesh(vehGeo(me.v,me.c),lam);podium.add(shown);
-function resize(){gl.setPixelRatio(qual*(TV?min(1,1280/innerWidth):min(devicePixelRatio||1,innerWidth>1000?1.25:1.75)));gl.setSize(innerWidth,innerHeight,false)}
+function resize(){gl.setPixelRatio(qual*(TV?min(devicePixelRatio||1,1280/innerWidth):min(devicePixelRatio||1,innerWidth>1000?1.25:1.75)));gl.setSize(innerWidth,innerHeight,false)}
 addEventListener('resize',resize);resize();{const q=innerWidth>1000&&!TV?4096:2048;sun.shadow.mapSize.set(q,q)};
 
 /* ───────── зв'язок ───────── */
@@ -558,12 +567,12 @@ const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hi
 function relay(code,tv,got){const cs=[],T='krutyi1/'+code;const go=()=>BROKERS.forEach((u,i)=>{try{const c=mqtt.connect(u,{clean:true,keepalive:20,reconnectPeriod:4000,connectTimeout:8000,clientId:'kr'+Math.random().toString(36).slice(2,14)});c.on('connect',()=>c.subscribe(T+(tv?'/c':'/s')));c.on('error',()=>{});c.on('message',(t,b)=>{try{got(JSON.parse(b.toString()),i)}catch(e){}});cs[i]=c}catch(e){}});
   if(window.mqtt)go();else{const e=document.createElement('script');e.src='mqtt.min.js';e.onload=go;document.head.append(e)}
   return{pub(o,only){const m=JSON.stringify(o);cs.forEach((c,i)=>{if(c&&c.connected&&(only==null||only.has(i)))c.publish(T+(tv?'/s':'/c'),m)})},up:()=>cs.some(c=>c&&c.connected),end(){cs.forEach(c=>c&&c.end(true))}}}
-async function peerHost(code){try{await loadPeer()}catch(e){}const conns=new Map(),data={};let pr=null,ok=false,tm=0,rt=0;const rs={},rl=relay(code,true,(m,i)=>{const id=String(m.i||'').slice(0,40);if(!id||conns.has(id)||!m.d)return;if(!rs[id]&&Object.keys(rs).length>14)return;data[id]=m.d;rs[id]={t:Date.now(),b:i}});
-  const again=()=>{clearTimeout(tm);tm=setTimeout(open,3000)},open=()=>{if(!window.Peer)return;if(pr)pr.destroy();ok=false;pr=new Peer('krutyi-'+code,PEER_OPT);
+async function peerHost(code){try{await loadPeer()}catch(e){}const conns=new Map(),data={};let pr=null,ok=false,tm=0,rt=0,done=false;const rs={},rl=relay(code,true,(m,i)=>{const id=String(m.i||'').slice(0,40);if(!id||conns.has(id)||!m.d)return;if(!rs[id]&&Object.keys(rs).length>14)return;data[id]=m.d;rs[id]={t:Date.now(),b:i}});
+  const again=()=>{clearTimeout(tm);tm=setTimeout(open,3000)},open=()=>{if(!window.Peer||done)return;if(pr)pr.destroy();ok=false;pr=new Peer('krutyi-'+code,PEER_OPT);
     pr.on('open',()=>ok=true);pr.on('disconnected',()=>{ok=false;const p=pr;setTimeout(()=>{if(!p.destroyed)try{p.reconnect()}catch(e){again()}},1500)});
     pr.on('error',e=>{if(/unavailable-id|network|server|socket/.test(e.type))again()});
     pr.on('connection',c=>{c.on('open',()=>{c.seen=Date.now();conns.set(c.peer,c)});c.on('data',d=>{data[c.peer]=d;c.seen=Date.now()});c.on('close',()=>{conns.delete(c.peer);delete data[c.peer]})})};open();
-  return{kind:'peer',code,id:'krutyi-'+code,get ok(){return ok||conns.size>0||rl.up()},peers:()=>data,rate:33,send(){const all={...data,[this.id]:mine},t=Date.now();for(const[k,c]of conns){if(c.seen&&t-c.seen>7000){c.close();conns.delete(k);delete data[k];continue}if(c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<50000))c.send(all)}
+  return{kind:'peer',code,id:'krutyi-'+code,close(){done=true;clearTimeout(tm);if(pr)pr.destroy();rl.end()},get ok(){return ok||conns.size>0||rl.up()},peers:()=>data,rate:33,send(){const all={...data,[this.id]:mine},t=Date.now();for(const[k,c]of conns){if(c.seen&&t-c.seen>7000){c.close();conns.delete(k);delete data[k];continue}if(c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<50000))c.send(all)}
     const on=new Set();for(const k in rs){if(conns.has(k))delete rs[k];else if(t-rs[k].t>7000){delete rs[k];delete data[k]}else on.add(rs[k].b)}if(on.size&&t-rt>95){rt=t;rl.pub(all,on)}}}}
 async function peerJoin(code){try{await loadPeer()}catch(e){}const ID='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);let data={},c=null,last=0,born=0,stop=false,pr=null,pb=0,rl=null,rb=null,rt=0,pl=0;
   const n={kind:'peer',code,id:ID,sig:false,since:Date.now(),step:0,get via(){return Date.now()-pl<3000?'p2p':rb==null?'':'mqtt'+rb},get ice(){const q=c&&c.peerConnection;return n.step+(rl?rl.up()?'r':'x':'')+(q?'-'+q.signalingState+'-'+q.iceConnectionState+'-'+q.iceGatheringState:'')},get ok(){return Date.now()-last<3000},peers(){return this.ok?data:{}},rate:33,send(){if(c&&c.open&&(!c.dataChannel||c.dataChannel.bufferedAmount<20000))c.send(mine);else if(rl&&Date.now()-rt>95){rt=Date.now();rl.pub({i:ID,d:mine},rb==null?null:new Set([rb]))}},close(){stop=true;if(rl)rl.end();if(pr)pr.destroy()}};
@@ -641,6 +650,7 @@ function finish(){if(doneRid===rid)return;doneRid=rid;const L=entries(),p=L.find
 function playerTick(dt){const h=host();
   if(h&&h.ph==='race'&&h.rid!==rid&&h.rid!==skipRid&&(scr==='garage'||scr==='res'||scr==='drive'))enterRace(h);
   if(car&&!h){car=null;rid='';UI('garage');return}
+  if(car&&h!==H&&h.ph==='lobby'&&scr==='drive'){car=null;rid='';UI('garage');flash('Гонку зупинено',1600);return}
   if(car&&h.rid===rid){const go=hNow()>=h.st,L=entries(),i=L.findIndex(e=>e.me),lead=L[0]?L[0].d:0;
     if(h.ph==='end'&&doneRid!==rid)finish();
     readInput(dt);car.cat=1+clamp((lead-car.d)/900,0,.07);const zs=[...trk.pads,...h.z],ot=L.filter(e=>!e.me).map(e=>{const m=ents.get(e.id);return m?{d:m.d,x:m.x,sp:m.sp,b:e.b,h:e.h||0}:e});
@@ -681,8 +691,8 @@ function sfx(e){if(e==='bolt')tone(880,.09,'triangle',.08,1320);if(e==='can'){to
 function engine(v){if(!ac||ac.state!=='running')return;if(!eng){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f).connect(g).connect(ac.destination);o.start();eng={o,g}}eng.g.gain.setTargetAtTime(v>0&&me.snd?.022:0,ac.currentTime,.1);eng.o.frequency.setTargetAtTime(38+v*2.1,ac.currentTime,.08)}
 
 /* ───────── екрани ───────── */
-let scr='home',lastN=null,flashT=0,msgK=null;
-function UI(s){scr=s;$('home').hidden=s!=='home';$('garage').hidden=$('stage').hidden=s!=='garage';$('drive').hidden=s!=='drive';$('res').hidden=s!=='res';$('lobby').hidden=s!=='lobby';$('tv').hidden=!(role==='screen'&&s==='tv');$('top').hidden=!(s==='home'||s==='lobby');$('rB').hidden=role!=='player';if(s==='garage')garage();if(s==='lobby')lobby();$('map').classList.toggle('big',NO3D&&s==='drive');uiT=0}
+let fitZ=0,lastCode='',scr='home',lastN=null,flashT=0,msgK=null;
+function UI(s){scr=s;$('home').hidden=s!=='home';$('garage').hidden=$('stage').hidden=s!=='garage';$('drive').hidden=s!=='drive';$('res').hidden=s!=='res';$('lobby').hidden=s!=='lobby';$('tv').hidden=!(role==='screen'&&s==='tv');$('top').hidden=!(s==='home'||s==='lobby');$('bGar').textContent=role==='player'?'Гараж':'Меню';$('lMain').hidden=false;$('lSet').hidden=true;fitZ=0;$('opts').hidden=true;if(s==='garage')garage();if(s==='lobby')lobby();$('map').classList.toggle('big',NO3D&&s==='drive');uiT=0}
 function flash(t,ms=1800,n){$('say').className=n?'n':'';$('say').textContent=t;flashT=Date.now()+ms}
 function shape(i){if(shape[i])return shape[i];const c=new THREE.CatmullRomCurve3(TRACKS[i].p.map(a=>new THREE.Vector3(...a)),true,'centripetal').getSpacedPoints(70);const x=c.map(p=>p.x),z=c.map(p=>p.z),a=min(...x),b=max(...x),d=min(...z),e=max(...z),k=min(84/(b-a),50/(e-d));return shape[i]='M'+c.map(p=>round(50+(p.x-(a+b)/2)*k)+' '+round(32+(p.z-(d+e)/2)*k)).join('L')+'Z'}
 function mapCards(el,sel,any,cb){const k=sel+any;if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=`<button data-m="-1" aria-pressed="${sel<0}" style="--c:#14231f"><svg viewBox="0 0 100 64"><text x="50" y="47" text-anchor="middle" font-size="42" font-weight="900" fill="#fff">?</text></svg>${any}</button>`+TRACKS.map((t,i)=>`<button data-m="${i}" aria-pressed="${i===sel}" style="--c:${t.c}"><svg viewBox="0 0 100 64"><path d="${shape(i)}" fill="none" stroke="#fffdf6" stroke-width="5" stroke-linejoin="round"/></svg>${t.n}</button>`).join('')}
@@ -697,11 +707,21 @@ $('cols').onclick=e=>{const b=e.target.closest('button');if(b){me.c=+b.dataset.c
 $('prev').onclick=()=>{me.v=(me.v+5)%6;store.save();garage()};$('next').onclick=()=>{me.v=(me.v+1)%6;store.save();garage()};
 $('name').value=me.name;$('name').oninput=()=>{me.name=$('name').value.trim()||'Гравець';store.save()};
 $('bPlay').onclick=()=>{role='player';const h=host();skipRid=h&&h.ph==='race'?h.rid:'';UI('garage')};
-$('bHome').onclick=()=>{role='home';mine.p=null;UI('home')};
+function goHome(){if(H&&net&&net.kind==='peer'&&net.close){net.close();net=null}H=null;car=null;rid='';role='home';mine.p=null;mine.h=null;UI('home')}
+function toLobby(){if(H){H.ph='lobby';H.rid='';H.ar=null;H.z=[];H.e=[];UI('lobby')}else goHome()}
+function setUp(on){$('lSet').hidden=!on;$('lMain').hidden=on;fitZ=0;fit()}
+// вміст екрана завжди вміщується: на малих екранах зменшуємо масштаб
+function fit(){const a=$('lobby'),b=$('lbin');if(a.hidden)return;const k=innerWidth+'x'+innerHeight+$('pls').childElementCount;if(fitZ&&fitZ.k===k&&a.scrollHeight<=a.clientHeight+1)return;let z=1;b.style.zoom=1;while(a.scrollHeight>a.clientHeight+1&&z>.5){z-=.04;b.style.zoom=z}fitZ={k}}
+// «назад»: кнопка пульта, Esc або жест телефона повертають на крок, а не закривають гру
+function back(){if($('map').classList.contains('big')&&!NO3D){$('map').classList.remove('big');return true}if(!$('opts').hidden&&scr==='drive'){$('opts').hidden=true;return true}
+  if(scr==='drive'){$('bExit').click();return true}if(scr==='res'){$('bGar').click();return true}if(scr==='tv'){toLobby();return true}if(scr==='lobby'){if(!$('lSet').hidden)setUp(false);else goHome();return true}if(scr==='garage'){goHome();return true}return false}
+if(!CLAUDE){let armed=false;const arm=()=>{if(!armed&&scr!=='home')try{history.pushState({k:1},'');armed=true}catch(e){}};addEventListener('popstate',()=>{armed=false;if(back())setTimeout(arm,0)});addEventListener('pointerdown',()=>setTimeout(arm,50));addEventListener('keydown',()=>setTimeout(arm,50))}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(['Escape','Backspace','GoBack','BrowserBack'].includes(e.key)&&back())e.preventDefault()});
+$('bHome').onclick=goHome;$('bLHome').onclick=goHome;$('bSet').onclick=()=>setUp(true);$('bSetOk').onclick=()=>setUp(false);$('bStop').onclick=toLobby;$('bMain').onclick=()=>{$('bExit').click();goHome()};
 $('bGo').onclick=()=>{const h=host();if(h&&!(H&&!H.scr)){if(h.ph==='race'){skipRid='';enterRace(h)}else{pub.go++;$('bGo').disabled=true;setTimeout(()=>$('bGo').disabled=false,1500)}}
   else{becomeHost(false);startRace();enterRace(H)}};
-$('bAgain').onclick=()=>{const h=remoteH;if(h){if(H&&!H.scr)H=null;if(h.ph==='race')enterRace(h);else pub.go++;$('rP').textContent='Чекаємо на старт…'}else{becomeHost(false);startRace();enterRace(H)}};
-$('bGar').onclick=()=>{const h=host();if(h&&h.ph==='race')skipRid=h.rid;leaveRace()};$('bExit').onclick=()=>{const h=host();if(h)skipRid=h.rid;leaveRace()};
+$('bAgain').onclick=()=>{if(role==='screen'){if(H)startRace();else flash('Старт дає перший екран або телефон',2000);return}const h=remoteH;if(h){if(H&&!H.scr)H=null;if(h.ph==='race')enterRace(h);else pub.go++;$('rP').textContent='Чекаємо на старт…'}else{becomeHost(false);startRace();enterRace(H)}};
+$('bGar').onclick=()=>{if(role==='screen'){toLobby();return}const h=host();if(h&&h.ph==='race')skipRid=h.rid;leaveRace()};$('bExit').onclick=()=>{const h=host();if(h)skipRid=h.rid;leaveRace()};
 const nextCtl=()=>{const n=(me.ctl+1)%3;if(n===1)setTilt(true).then(()=>{if(!tilt){me.ctl=2;label();store.save()}});else{if(tilt)setTilt(false);me.ctl=n;if(n===2&&!me.top)me.top=true;label();store.save()}};
 $('bTilt').onclick=$('bTilt2').onclick=nextCtl;$('bTop').onclick=()=>{me.top=!me.top;tc.d=0;store.save();label()};$('bMenu').onclick=()=>$('opts').hidden=!$('opts').hidden;$('bTv').onclick=()=>{pub.tv++;if(!remoteH)flash('Телевізора ще немає',1200)};
 function swapView(){if(role==='screen'){conf.view=conf.view==='top'?'split':'top';me.conf=conf;store.save();tc.d=0;wins.key='';if(scr==='lobby')lobby()}}
@@ -715,11 +735,11 @@ $('map').onclick=()=>$('map').classList.toggle('big');
 $('arch').onclick=e=>{const b=e.target.closest('button'),h=host();if(b&&h&&h.ar){pub.act=[h.ar.k,+b.dataset.c];$('arch').hidden=true;sfx('can')}};
 $('bCode').onclick=()=>joinCode($('code').value);$('code').onkeydown=e=>{if(e.key==='Enter')joinCode($('code').value)};
 async function joinCode(c){c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){netMsg='Код має 4 знаки, він є на екрані телевізора.';return}netMsg="З'єдную з екраном "+c+'…';if(net&&net.close)net.close();try{net=await peerJoin(c)}catch(e){netMsg="Не вдалося завантажити зв'язок. Перевір інтернет."}}
-$('bScreen').onclick=async()=>{role='screen';if(!CLAUDE&&!(net&&net.ok)){const a='ABCDEFGHJKMNPRSTUVWXYZ2345678';const code=[0,0,0,0].map(()=>a[floor(Math.random()*a.length)]).join('');UI('lobby');try{net=await peerHost(code)}catch(e){netMsg="Немає зв'язку"}}if(!remoteH&&!H)becomeHost(true);UI('lobby');try{navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}};
+$('bScreen').onclick=async()=>{role='screen';if(!CLAUDE&&net&&net.since){net.close();net=null}if(!CLAUDE&&!net){const a='ABCDEFGHJKMNPRSTUVWXYZ2345678';const code=lastCode=lastCode||[0,0,0,0].map(()=>a[floor(Math.random()*a.length)]).join('');UI('lobby');try{net=await peerHost(code)}catch(e){netMsg="Немає зв'язку"}}if(!remoteH&&!H)becomeHost(true);UI('lobby');try{navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}};
 $('bStart').onclick=()=>{if(H)startRace();else if(remoteH&&remoteH.ph!=='race')flash('Старт дає перший екран або будь-який телефон',2400)};
 $('bFull').onclick=()=>{try{const p=document.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}};
 function seg(id,key,opts){const el=$(id);el.querySelectorAll('button').forEach(b=>b.remove());opts.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',conf[key]===v);b.onclick=()=>{conf[key]=v;me.conf=conf;store.save();lobby()};el.append(b)})}
-function lobby(){mapCards($('sMaps'),conf.tr,'За голосами',m=>{conf.tr=m;me.conf=conf;store.save();if(m>=0&&H&&H.ph!=='race')buildWorld(m);lobby()});$('sTxt').textContent=conf.tr<0?'Кожен обирає карту на телефоні, гра тягне жереб серед голосів.':TRACKS[conf.tr].g;seg('sView','view',[['split','Розділений екран'],['top','Спільний зверху']]);seg('sLaps','laps',[[2,'2'],[3,'3'],[5,'5']]);seg('sBots','bots',[[0,'0'],[2,'2'],[3,'3'],[5,'5'],[8,'8']]);
+function lobby(){mapCards($('sMaps'),conf.tr,'За голосами',m=>{conf.tr=m;me.conf=conf;store.save();if(m>=0&&H&&H.ph!=='race')buildWorld(m);lobby()});$('sTxt').textContent=conf.tr<0?'Кожен обирає карту на телефоні, гра тягне жереб серед голосів.':TRACKS[conf.tr].g;fitZ=0;seg('sView','view',[['split','Розділений екран'],['top','Спільний зверху']]);seg('sLaps','laps',[[2,'2'],[3,'3'],[5,'5']]);seg('sBots','bots',[[0,'0'],[2,'2'],[3,'3'],[5,'5'],[8,'8']]);
   const url=CLAUDE?SHARE_URL:net&&net.code?location.origin+location.pathname+'#'+net.code:'';
   if(url&&$('qr').dataset.u!==url){const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('qr').dataset.u=url}
   const t=$('joinTxt');t.textContent=CLAUDE?'Відкрий цю саму сторінку на телефоні й натисни «Я гравець». Код не потрібен.':'Наведи камеру телефона на QR або введи код:';if(!CLAUDE&&net&&net.code){const b=document.createElement('b');b.textContent=net.code;t.append(b)}}
@@ -751,9 +771,9 @@ function uiTick(){const h=host(),t=hNow();
   if(scr==='garage'){const g=$('bGo'),r=remoteH;const ppl=peersP().length+1;
     const wait=!r&&net&&net.kind==='peer'&&net.since;if(wait)netMsg=net.step===3?'Екрана з кодом '+net.code+' не видно. Перевір код на телевізорі.':Date.now()-net.since>40000?'Ніяк не з\'єднаюся. Підключи телефон до того самого Wi-Fi, що й телевізор. (Код стану: '+net.ice+')':'З\'єдную з екраном '+net.code+'… Це може тривати до пів хвилини.';g.textContent=r?(r.ph==='race'?'Приєднатися до гонки':'Почати гонку'):wait?'Без телевізора, проти ботів':'Їхати проти ботів';g.classList.toggle('hot',!wait);
     $('net').textContent=r?(r.ph==='race'?'Гонка вже йде. Можна стартувати з хвоста.':'Екран на зв\'язку. Гравців: '+ppl+'. Старт може дати будь-хто.'+(r&&net&&net.via&&net.via!=='p2p'?' Зв\'язок через інтернет.':'')):netMsg||(CLAUDE?(net?'Екрана ще немає. Відкрий цю сторінку на телевізорі або ноутбуці.':"Шукаю інших…"):'Екрана ще немає. Відкрий цю сторінку на телевізорі й натисни «Це екран».');$('codeRow').hidden=CLAUDE||!!r}
-  if(scr==='lobby'){const ps=peersP(),k=ps.map(p=>p.id+p.n+p.c+p.v).join();if($('pls').dataset.k!==k){$('pls').dataset.k=k;$('pls').innerHTML=ps.length?ps.map(p=>`<span><i style="background:${COL[p.c]}"></i>${esc(p.n)}, ${esc(VEH[p.v].n.toLowerCase())}</span>`).join(''):'<p>Поки нікого. Телефони з\'являться тут самі.</p>'}$('bStart').textContent=ps.length?'Старт':'Показова гонка ботів';if(!ps.length&&!CLAUDE)$('pls').firstChild.textContent=net&&net.ok?'Зв\'язок готовий. Поки нікого, телефони з\'являться тут самі.':'Вмикаю зв\'язок…';if($('qr').dataset.u===undefined||(!CLAUDE&&net&&net.code&&!$('joinTxt').querySelector('b')))lobby()}
+  if(scr==='lobby'){fit();const ps=peersP(),k=ps.map(p=>p.id+p.n+p.c+p.v).join();if($('pls').dataset.k!==k){$('pls').dataset.k=k;$('pls').innerHTML=ps.length?ps.map(p=>`<span><i style="background:${COL[p.c]}"></i>${esc(p.n)}, ${esc(VEH[p.v].n.toLowerCase())}</span>`).join(''):'<p>Поки нікого. Телефони з\'являться тут самі.</p>'}$('bStart').textContent=ps.length?'Старт':'Показова гонка ботів';if(!ps.length&&!CLAUDE)$('pls').firstChild.textContent=net&&net.ok?'Зв\'язок готовий. Поки нікого, телефони з\'являться тут самі.':'Вмикаю зв\'язок…';if($('qr').dataset.u===undefined||(!CLAUDE&&net&&net.code&&!$('joinTxt').querySelector('b')))lobby()}
   if(role==='screen')tvVotes();
-  if(role==='screen'&&h){if(h.ph==='race'&&scr!=='tv'){if(!trk||trk.ti!==h.tr)buildWorld(h.tr);lastN=null;UI('tv')}if(h.ph==='end'&&scr==='tv'){UI('res');$('rT').textContent='Фініш';$('rP').textContent='Наступну гонку запускає будь-який телефон або Enter.'}if(h.ph==='lobby'&&(scr==='tv'||scr==='res'))UI('lobby')}
+  if(role==='screen'&&h){if(h.ph==='race'&&scr!=='tv'){if(!trk||trk.ti!==h.tr)buildWorld(h.tr);lastN=null;UI('tv')}if(h.ph==='end'&&scr==='tv'){UI('res');$('rT').textContent='Фініш';$('rP').textContent='Наступну гонку запускає будь-який телефон або кнопка тут.'}if(h.ph==='lobby'&&(scr==='tv'||scr==='res'))UI('lobby')}
   if(!h)return;
   const L=entries();
   if(scr==='tv')tvTick(L,h);if(scr==='res')resList(L);
