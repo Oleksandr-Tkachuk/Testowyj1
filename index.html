@@ -33,7 +33,7 @@ button:hover{filter:brightness(1.15)}button:disabled{cursor:default;filter:none}
 .tick{overflow:hidden;white-space:nowrap;background:var(--mand);color:#2a061a;border-radius:12px;font-weight:700;font-size:1.35vw;font-size:clamp(15px,1.35vw,24px);display:flex;align-items:center;margin-bottom:10px}
 .tick b{background:#e2445c;color:#fff;padding:7px 16px;z-index:1;flex:none}.tick span{padding:7px 0 7px 30px;animation:run 95s linear infinite}@keyframes run{to{transform:translateX(-100%)}}
 @media(max-width:900px){.tv{grid-template-columns:minmax(0,1fr);align-content:start}#man{width:auto;max-width:100%;height:24vh;border-width:4px}}
-.join{display:grid;grid-template-columns:auto minmax(0,1fr);grid-gap:28px;align-items:center;text-align:left}.qr{background:#fff;border-radius:18px;padding:6px;width:36vh;height:36vh}.qr svg,#bigqr svg{width:100%;height:100%;display:block}.how p{margin:0 0 12px;font-size:26px;font-size:1.9vw;font-size:clamp(17px,1.9vw,34px)}#net{color:var(--rose)}.edit div b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;font-size:1.5vw;font-size:clamp(16px,1.5vw,26px)}.edit p{margin:0}
+.gno{font-size:20px;font-size:1.8vw;font-size:clamp(17px,1.8vw,32px);padding:0 10px}.join{display:grid;grid-template-columns:auto minmax(0,1fr);grid-gap:28px;align-items:center;text-align:left}.qr{background:#fff;border-radius:18px;padding:6px;width:36vh;height:36vh}.qr svg,#bigqr svg{width:100%;height:100%;display:block}.how p{margin:0 0 12px;font-size:26px;font-size:1.9vw;font-size:clamp(17px,1.9vw,34px)}#net{color:var(--rose)}.edit div b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;font-size:1.5vw;font-size:clamp(16px,1.5vw,26px)}.edit p{margin:0}
 #bigqr{position:fixed;left:50%;top:50%;width:70vh;height:70vh;margin:-35vh 0 0 -35vh;background:#fff;border-radius:24px;padding:14px;z-index:9}#bigqr[hidden]{display:none}
 .phone #app{padding:44px 16px 24px}.ph{display:block;max-width:520px;width:100%;margin:0 auto;text-align:center}.ph>*{margin:0 0 14px}.ph h1{font-size:28px}.ph h2{font-size:15px;text-align:left;margin-bottom:6px}.ph input{width:100%;min-height:56px;border:0;border-radius:14px;padding:10px 16px;font-size:20px;background:var(--beet)}.ph input[type=range]{padding:0;accent-color:#ff8a1f}
 .ph button{display:block;width:100%;margin-bottom:10px;font-size:18px;min-height:52px}.ph .huge{min-height:72px;font-size:22px}.ph .thin{background:none;opacity:.6;font-size:14px;margin-top:20px}.ph .dim{opacity:.4}.ph button:disabled{opacity:.3}
@@ -86,7 +86,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;grid-gap:2
 <svg id="lights" aria-hidden="true"></svg>
 <div id="app"><main class="setup"><h1>Кумівська гра</h1><p>Накриваємо на стіл…</p></main></div>
 <div class="snow" id="conf" aria-hidden="true"></div><div id="bigqr" hidden></div>
-<script src="mqtt.min.js"></script><script src="qrcode.js"></script><script src="peerjs.min.js"></script><script>var __defProp = Object.defineProperty;
+<script src="games.js?v=1798763752"></script><script src="mqtt.min.js"></script><script src="qrcode.js"></script><script src="peerjs.min.js"></script><script>var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
@@ -148,6 +148,7 @@ var _a, _b;
     const L = net(PHONE, "ph", (m) => {
       const f = !st;
       st = m;
+      setG(m.g | 0);
       last = Date.now();
       paint(f);
     });
@@ -169,7 +170,8 @@ var _a, _b;
         let m = "", ctl = "";
         if (st.screen === "setup") {
           m = "<h1>Ти в грі, ".concat(nm(i), "!</h1><p>").concat(host ? "Ти ведучий: керуєш грою й вирішуєш, хто правий. Зловживай обережно." : "Чекаємо, поки " + esc(H ? H.name : "ведучий") + " почне гру.", "</p><p>").concat(st.players.map((p) => esc(p.name)).join(", "), "</p>");
-          if (host) ctl = b("start", "Усі тут, поїхали!", "go huge");
+          m += "<p><b>Партія ".concat((st.g | 0) + 1, " з ").concat(GAMES.length, "</b><br>").concat(R[0].concat(R[1]).slice(0, 11).map((c) => c[0]).filter((c, k, a) => a.indexOf(c) === k).join(", "), "</p>");
+          if (host) ctl = '<div class="two">'.concat(b("pick", "‹ Інша партія", "", -1)).concat(b("pick", "Інша партія ›", "", 1), "</div>") + b("start", "Усі тут, поїхали!", "go huge");
         } else if (st.screen === "board") {
           if (my || host) m = "<h1>".concat(my ? "Обирай питання!" : "Обирає " + nm(st.turn), "</h1>").concat(R[st.round].map((c, x) => "<h2>".concat(c[0], '</h2><div class="five">').concat([0, 1, 2, 3, 4].map((y) => '<button data-t="open" data-x="'.concat(x, '" data-y="').concat(y, '" ').concat(st.used["".concat(st.round, "-").concat(x, "-").concat(y)] ? "disabled" : "", ">").concat(val(st.round, y), "</button>")).join(""), "</div>")).join(""));
           else m = "<h1>Обирає ".concat(nm(st.turn), "</h1><p>Дивись у телевізор і розминай палець.</p>");
@@ -206,7 +208,7 @@ var _a, _b;
         } else {
           const pl = st.players.filter((p) => p.score > P.score).length + 1;
           m = "<h1>".concat(pl === 1 ? "Перемога, бляха!" : "Ти на місці №" + pl, "</h1><p>").concat(pl === 1 ? "Торт твій." : "Посуд сам себе не помиє.", "</p>");
-          if (host) ctl = b("reset", "Зіграти ще раз", "go huge");
+          if (host) ctl = b("reset", "Наступна партія", "go huge");
         }
         h = '<div class="who">'.concat(av(P.av), "<b>").concat(nm(i), '</b><span class="num">').concat(P.score, "</span></div>").concat(m).concat(ctl ? "<section>".concat(host ? "<small>Пульт ведучого</small>" : "").concat(ctl, "</section>") : "").concat(!host ? b("lead", "Стати ведучим (якщо ведучий зник)", "thin") : "");
       }
@@ -307,7 +309,7 @@ var _a, _b;
   };
   var hush = hush2, runPhone = runPhone2;
   const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const R = [
+  let R = [
     [
       [
         "Стіл, від якого тріщить",
@@ -409,7 +411,7 @@ var _a, _b;
       ]
     ]
   ];
-  const FIN = ["Найвідоміший лист, де послали в сраку", "Козаки регочуть до сліз і пишуть султанові, куди саме йому піти. Хто намалював цю картину?", "Ілля Ріпин", "«Запорожці пишуть листа турецькому султану». Художник народився в Чугуєві на Харківщині, тож у темі розбирався"];
+  let FIN = ["Найвідоміший лист, де послали в сраку", "Козаки регочуть до сліз і пишуть султанові, куди саме йому піти. Хто намалював цю картину?", "Ілля Ріпин", "«Запорожці пишуть листа турецькому султану». Художник народився в Чугуєві на Харківщині, тож у темі розбирався"];
   const YES = ["О, а ти не такий дурний, як у паспорті!", "Красава, бляха!", "Мама може нарешті пишатися", "Нічого собі! Хто підказав, зізнавайся", "Мозок увімкнувся. Усі в шоці, мозок теж", "Геній! Шкода, що за це не платять"];
   const NO = ["Впевнено, гучно і повна фігня", "Мимо, бляха!", "Кум би краще відповів. А кум спить", "Гарна спроба. Ні, брешу, хрінова", "Це було настільки не те, що аж красиво", "Сідай, два. І більше йому не наливайте"];
   const M = {
@@ -478,13 +480,22 @@ var _a, _b;
     tone(660, t, 0.12, "square", 0.15);
     tone(990, t + 0.1, 0.25, "square", 0.15);
   }), ok: () => snd((t) => [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.09, 0.35))), bad: () => snd((t) => [330, 311, 294, 220].forEach((f, i) => tone(f, t + i * 0.2, i > 2 ? 0.8 : 0.22, "sawtooth", 0.12))), end: () => snd((t) => [0, 0.18, 0.36].forEach((d) => tone(200, t + d, 0.14, "square", 0.15))), cat: () => snd((t) => [600, 900, 760, 480].forEach((f, i) => tone(f, t + i * 0.11, 0.2))) };
+  const GAMES = [{ r: R, f: FIN }].concat(window.KG || []), setG = (g) => {
+    const k = GAMES[g] || GAMES[0];
+    R = k.r;
+    FIN = k.f;
+  }, wins = (p) => p.w ? " · перемог: " + p.w : "";
+  Object.assign(M, window.KM || {});
+  if (window.KY) {
+    YES.push(...KY[0]);
+    NO.push(...KY[1]);
+  }
   const CUT = { "a-0-0-0": [0, 33062], "a-0-0-1": [33062, 46437], "a-0-0-2": [79499, 9657], "a-0-0-3": [89156, 31599], "a-0-0-4": [120755, 36615], "a-0-1-0": [157370, 33898], "a-0-1-1": [191268, 8403], "a-0-1-2": [199671, 15299], "a-0-1-3": [214970, 29092], "a-0-1-4": [244062, 42466], "a-0-2-0": [286528, 30764], "a-0-2-1": [317292, 30137], "a-0-2-2": [347429, 52497], "a-0-2-3": [399926, 34107], "a-0-2-4": [434033, 56259], "a-0-3-0": [490292, 25748], "a-0-3-1": [516040, 57513], "a-0-3-2": [573553, 49572], "a-0-3-3": [623125, 30346], "a-0-3-4": [653471, 45183], "a-0-4-0": [698654, 14672], "a-0-4-1": [713326, 30973], "a-0-4-2": [744299, 19479], "a-0-4-3": [763778, 39332], "a-0-4-4": [803110, 58976], "a-0-5-0": [862086, 37033], "a-0-5-1": [899119, 52079], "a-0-5-2": [951198, 46019], "a-0-5-3": [997217, 73813], "a-0-5-4": [1071030, 43093], "a-1-0-0": [1114123, 43511], "a-1-0-1": [1157634, 18016], "a-1-0-2": [1175650, 32017], "a-1-0-3": [1207667, 13418], "a-1-0-4": [1221085, 48736], "a-1-1-0": [1269821, 11746], "a-1-1-1": [1281567, 35779], "a-1-1-2": [1317346, 23658], "a-1-1-3": [1341004, 8821], "a-1-1-4": [1349825, 52497], "a-1-2-0": [1402322, 39959], "a-1-2-1": [1442281, 11537], "a-1-2-2": [1453818, 42048], "a-1-2-3": [1495866, 15508], "a-1-2-4": [1511374, 44347], "a-1-3-0": [1555721, 56677], "a-1-3-1": [1612398, 59603], "a-1-3-2": [1672001, 44556], "a-1-3-3": [1716557, 30973], "a-1-3-4": [1747530, 41630], "a-1-4-0": [1789160, 39959], "a-1-4-1": [1829119, 54587], "a-1-4-2": [1883706, 51035], "a-1-4-3": [1934741, 35570], "a-1-4-4": [1970311, 69007], "cat-0": [2039318, 40795], "cat-1": [2080113, 32853], "f-0": [2112966, 80292], "f-1": [2193258, 96383], "f-2": [2289641, 98264], "hello-0": [2387905, 99936], "hello-1": [2487841, 98264], "n-0": [2586105, 19270], "n-1": [2605375, 19061], "n-2": [2624436, 27838], "n-3": [2652274, 25330], "n-4": [2677604, 24912], "n-5": [2702516, 25330], "none-0": [2727846, 29301], "ny": [2757147, 114146], "q-0-0-0": [2871293, 61693], "q-0-0-1": [2932986, 69634], "q-0-0-2": [3002620, 52706], "q-0-0-3": [3055326, 60021], "q-0-0-4": [3115347, 75276], "q-0-1-0": [3190623, 68798], "q-0-1-1": [3259421, 56468], "q-0-1-2": [3315889, 63155], "q-0-1-3": [3379044, 65036], "q-0-1-4": [3444080, 63991], "q-0-2-0": [3508071, 61901], "q-0-2-1": [3569972, 57095], "q-0-2-2": [3627067, 42884], "q-0-2-3": [3669951, 44974], "q-0-2-4": [3714925, 33271], "q-0-3-0": [3748196, 50617], "q-0-3-1": [3798813, 49154], "q-0-3-2": [3847967, 52497], "q-0-3-3": [3900464, 56886], "q-0-3-4": [3957350, 59185], "q-0-4-0": [4016535, 35361], "q-0-4-1": [4051896, 37451], "q-0-4-2": [4089347, 41630], "q-0-4-3": [4130977, 42257], "q-0-4-4": [4173234, 42884], "q-0-5-0": [4216118, 17389], "q-0-5-1": [4233507, 47691], "q-0-5-2": [4281198, 60439], "q-0-5-3": [4341637, 48318], "q-0-5-4": [4389955, 63782], "q-1-0-0": [4453737, 31599], "q-1-0-1": [4485336, 33271], "q-1-0-2": [4518607, 38914], "q-1-0-3": [4557521, 39959], "q-1-0-4": [4597480, 39541], "q-1-1-0": [4637021, 50617], "q-1-1-1": [4687638, 59185], "q-1-1-2": [4746823, 61275], "q-1-1-3": [4808098, 56259], "q-1-1-4": [4864357, 33062], "q-1-2-0": [4897419, 57722], "q-1-2-1": [4955141, 62946], "q-1-2-2": [5018087, 60021], "q-1-2-3": [5078108, 47482], "q-1-2-4": [5125590, 59394], "q-1-3-0": [5184984, 31390], "q-1-3-1": [5216374, 45392], "q-1-3-2": [5261766, 63155], "q-1-3-3": [5324921, 61693], "q-1-3-4": [5386614, 43302], "q-1-4-0": [5429916, 57513], "q-1-4-1": [5487429, 69216], "q-1-4-2": [5556645, 63991], "q-1-4-3": [5620636, 79247], "q-1-4-4": [5699883, 56259], "q-1-5-0": [5756142, 50826], "q-1-5-1": [5806968, 45601], "q-1-5-2": [5852569, 65872], "q-1-5-3": [5918441, 42884], "q-1-5-4": [5961325, 68589], "round2": [6029914, 53542], "time-0": [6083456, 35570], "time-1": [6119026, 32435], "uz": [6151461, 24494], "win": [6175955, 99727], "x2": [6275682, 50617], "y-0": [6326299, 24076], "y-1": [6350375, 10910], "y-2": [6361285, 16135], "y-3": [6377420, 28256], "y-4": [6405676, 31599], "y-5": [6437275, 23031] };
-  let pack;
-  const getPack = () => pack || (pack = fetch("voice.mp3").then((x) => x.ok ? x.arrayBuffer() : Promise.reject(x.status)).catch((e) => {
-    pack = null;
+  const packs = {}, getPack = (f) => packs[f] || (packs[f] = fetch(f + ".mp3?v=1798763752").then((x) => x.ok ? x.arrayBuffer() : Promise.reject(x.status)).catch((e) => {
+    delete packs[f];
     throw e;
-  })), load = async (k) => {
-    const b = await getPack(), [a, n] = CUT[k];
+  })), KC = window.KCUT || {}, load = async (k) => {
+    const g = S.g | 0, own = g && /^[qaf]-/.test(k), f = own ? "v" + g : CUT[k] ? "voice" : "vc", c = own ? KC[g] : CUT[k] ? CUT : KC.c, b = await getPack(f), [a, n] = c[k];
     return b.slice(a, a + n);
   };
   const rnd = (n) => Math.random() * n | 0, wait = (ms) => new Promise((f) => setTimeout(f, ms)), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -551,8 +562,14 @@ var _a, _b;
     done();
   };
   const id = (k) => "".concat(k, "-").concat(S.cur.r, "-").concat(S.cur.i, "-").concat(S.cur.j), mel = () => R[S.cur.r][S.cur.i][S.cur.j + 1][3];
-  const preload = () => getPack().catch(() => {
-  });
+  const preload = async () => {
+    try {
+      if (S.g) await getPack("v" + S.g);
+      await getPack("voice");
+      if (window.KG) await getPack("vc");
+    } catch (e) {
+    }
+  };
   const face = '<circle cx="39" cy="54" r="4.5" fill="#2a061a"/><circle cx="61" cy="54" r="4.5" fill="#2a061a"/><path d="M41 65q9 10 18 0" fill="none" stroke="#2a061a" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="63" r="5" fill="#f58a8a" opacity=".7"/><circle cx="69" cy="63" r="5" fill="#f58a8a" opacity=".7"/>';
   const AV = [
     ["#7fc241", '<path d="M8 72Q12 26 50 26T92 72Q50 92 8 72Z" fill="#fff0d2"/><path d="M8 72q8-9 14 0q6-9 14 2q7-8 14 1q7-9 14-1q8-10 14-2q6-9 14 0Q50 94 8 72Z" fill="#e8c998"/>'],
@@ -732,12 +749,12 @@ var _a, _b;
   const pub = () => {
     if (!link || PHONE) return;
     const o = {};
-    for (const k of ["screen", "players", "round", "used", "turn", "cur", "kind", "buzz", "out", "shown", "host", "msg", "mute"]) o[k] = S[k];
+    for (const k of ["screen", "players", "round", "used", "turn", "cur", "kind", "buzz", "out", "shown", "host", "msg", "mute", "g"]) o[k] = S[k];
     if (S.f) o.f = S.f;
     o.t = S.kind === "cat" && S.buzz == null;
     link.send(o);
   };
-  const HOST = ["start", "yes", "no", "show", "back", "next", "fq", "freveal", "fok", "fno", "win", "undo", "again", "mute", "t30", "play"];
+  const HOST = ["start", "pick", "yes", "no", "show", "back", "next", "fq", "freveal", "fok", "fno", "win", "undo", "again", "mute", "t30", "play"];
   const onPhone = (m) => {
     const id0 = String(m.p || "").slice(0, 20);
     if (!id0 || kicked[id0]) return;
@@ -793,7 +810,7 @@ var _a, _b;
       add(x, y > 0 ? 100 : -100);
       chg = true;
     } else if (HOST.includes(a) && (isH || a === "back" && my)) {
-      const ok = { start: S.screen === "setup", yes: S.screen === "q" && !S.shown && S.buzz != null, no: S.screen === "q" && !S.shown && S.buzz != null, show: S.screen === "q" && !S.shown && S.buzz == null, back: S.screen === "q" && S.shown, next: S.screen === "board", fq: S.screen === "final" && S.f.step === 0, freveal: S.screen === "final" && S.f.step === 1, fok: S.screen === "final" && S.f.step === 2, fno: S.screen === "final" && S.f.step === 2, win: S.screen === "final" && S.f.step === 2, t30: S.screen === "q" && isTask() && !S.shown, play: S.screen === "q" && mel() && !S.shown }[a];
+      const ok = { start: S.screen === "setup", pick: S.screen === "setup" && Math.abs(x) === 1, yes: S.screen === "q" && !S.shown && S.buzz != null, no: S.screen === "q" && !S.shown && S.buzz != null, show: S.screen === "q" && !S.shown && S.buzz == null, back: S.screen === "q" && S.shown, next: S.screen === "board", fq: S.screen === "final" && S.f.step === 0, freveal: S.screen === "final" && S.f.step === 1, fok: S.screen === "final" && S.f.step === 2, fno: S.screen === "final" && S.f.step === 2, win: S.screen === "final" && S.f.step === 2, t30: S.screen === "q" && isTask() && !S.shown, play: S.screen === "q" && mel() && !S.shown }[a];
       if (ok === false) return;
       A[a](x, y);
       chg = true;
@@ -802,7 +819,7 @@ var _a, _b;
     else if (m.w) pub();
   };
   const V = {
-    setup: () => '<main class="tv">'.concat(SLOT, '<div class="setup"><h1>Кумівська гра</h1><div class="join"><div class="qr">').concat(QR, '</div><div class="how"><p><b>1.</b> Наведіть камеру телефона на код</p><p><b>2.</b> Впишіть ім’я</p><p><b>3.</b> Хто зайшов першим, той ведучий</p><p id="net">').concat(NET(), '</p></div></div>\n<div class="edit">').concat(S.players.map((p, i) => "<div>".concat(av(p.av), "<b>").concat(esc(p.name)).concat(p.pid === S.host ? " · ведучий" : "", '</b><button data-a="del" data-i="').concat(i, '" aria-label="Прибрати: ').concat(esc(p.name), '">×</button></div>')).join("") || "<p>Поки що тут тільки диктор і кішка. Їм самотньо, бляха.</p>", '</div>\n<div class="row">').concat(voiceOn ? "<span>Голос увімкнено</span>" : '<button data-a="voice" id="voice" class="go">Натисніть OK на пульті, щоб увімкнути голос</button>').concat(S.players.length ? btn("start", "Поїхали!", voiceOn ? "go" : "") : "", "</div></div></main>") + TICK,
+    setup: () => '<main class="tv">'.concat(SLOT, '<div class="setup"><h1>Кумівська гра</h1><div class="row"><button data-a="pick" data-i="-1" aria-label="Попередня партія">‹</button><b class="gno">Партія ').concat((S.g | 0) + 1, " з ").concat(GAMES.length, '</b><button data-a="pick" data-i="1" aria-label="Наступна партія">›</button></div><div class="join"><div class="qr">').concat(QR, '</div><div class="how"><p><b>1.</b> Наведіть камеру телефона на код</p><p><b>2.</b> Впишіть ім’я</p><p><b>3.</b> Хто зайшов першим, той ведучий</p><p id="net">').concat(NET(), '</p></div></div>\n<div class="edit">').concat(S.players.map((p, i) => "<div>".concat(av(p.av), "<b>").concat(esc(p.name)).concat(p.pid === S.host ? " · ведучий" : "").concat(wins(p), '</b><button data-a="del" data-i="').concat(i, '" aria-label="Прибрати: ').concat(esc(p.name), '">×</button></div>')).join("") || "<p>Поки що тут тільки диктор і кішка. Їм самотньо, бляха.</p>", '</div>\n<div class="row">').concat(voiceOn ? "<span>Голос увімкнено</span>" : '<button data-a="voice" id="voice" class="go">Натисніть OK на пульті, щоб увімкнути голос</button>').concat(S.players.length ? btn("start", "Поїхали!", voiceOn ? "go" : "") : "", "</div></div></main>") + TICK,
     board: () => {
       const left = R[S.round].some((c, i) => [0, 1, 2, 3, 4].some((j) => !S.used["".concat(S.round, "-").concat(i, "-").concat(j)]));
       return head(S.round ? "Раунд другий: ставки ростуть" : "Раунд перший") + '<main><div class="board">'.concat(R[S.round].map((c, i) => "<h2>".concat(c[0], "</h2>") + [0, 1, 2, 3, 4].map((j) => '<button data-a="open" data-i="'.concat(i, '" data-j="').concat(j, '" aria-label="').concat(c[0], ", ").concat(val(S.round, j), '" ').concat(S.used["".concat(S.round, "-").concat(i, "-").concat(j)] ? "disabled" : "", ">").concat(val(S.round, j), "</button>")).join("")).join(""), "</div>\n").concat(S.fix != null ? '<div class="row fix"><b>'.concat(esc(S.players[S.fix].name), "</b>").concat(btn("m100", "−100")).concat(btn("p100", "+100")).concat(btn("first", "Обирає питання")).concat(btn("nofix", "Готово"), "</div>") : '<div class="row"><span>Питання обирає <b>'.concat(esc(S.players[S.turn].name), "</b></span>").concat(btn("next", S.round ? "До фіналу" : "До другого раунду", left ? "" : "go"), "</div>"), "</main>") + bar();
@@ -829,7 +846,7 @@ var _a, _b;
     },
     end: () => {
       const a = [...S.players].sort((x, y) => y.score - x.score);
-      return head("Підсумки") + '<main class="tv">'.concat(SLOT, '<div class="q"><div style="width:clamp(90px,9vw,170px)">').concat(av(a[0].av), '</div><div class="big">').concat(esc(a[0].name), ' — головний за столом!</div><p>Приз: останній шматок торта й право казати всім «я ж, бляха, казав».</p><div class="bet">').concat(a.map((p, i) => "<div>".concat(av(p.av), "<span>").concat(esc(p.name), "<small>").concat(i === 0 ? "Гетьман олів’є" : i === a.length - 1 ? "Миє посуд. Увесь. Так, і ту каструлю" : ["", "Майже гетьман. Кричить, що засудили", "Бронза. Для такого стану — подвиг"][i] || "Прийшов пожерти, і чесно це показав", '</small></span><span class="num">').concat(p.score, "</span></div>")).join(""), '</div><div class="row">').concat(btn("reset", S.ask ? "Точно спочатку?" : "Зіграти ще раз", "go"), "</div></div></main>") + TICK;
+      return head("Підсумки") + '<main class="tv">'.concat(SLOT, '<div class="q"><div style="width:clamp(90px,9vw,170px)">').concat(av(a[0].av), '</div><div class="big">').concat(esc(a[0].name), ' — головний за столом!</div><p>Приз: останній шматок торта й право казати всім «я ж, бляха, казав».</p><div class="bet">').concat(a.map((p, i) => "<div>".concat(av(p.av), "<span>").concat(esc(p.name), "<small>").concat(i === 0 ? "Гетьман олів’є" : i === a.length - 1 ? "Миє посуд. Увесь. Так, і ту каструлю" : ["", "Майже гетьман. Кричить, що засудили", "Бронза. Для такого стану — подвиг"][i] || "Прийшов пожерти, і чесно це показав", '</small></span><span class="num">').concat(p.score, "</span></div>")).join(""), '</div><div class="row">').concat(btn("reset", S.ask ? "Точно спочатку?" : "Наступна партія", "go"), "</div></div></main>") + TICK;
     }
   };
   const draw = () => {
@@ -855,7 +872,7 @@ var _a, _b;
     S.msg = msg || "";
     S.used["".concat(S.cur.r, "-").concat(S.cur.i, "-").concat(S.cur.j)] = 1;
   };
-  const late = () => say([500, "time-" + rnd(2)]);
+  const late = () => say([500, "time-" + rnd(KC.c ? 4 : 2)]);
   const buzz = (i) => {
     if (S.shown || S.buzz != null || S.out.includes(i) || !S.players[i]) return;
     if (S.kind === "cat" && i === S.turn) return;
@@ -887,6 +904,11 @@ var _a, _b;
       S.players.splice(i, 1);
       if (!S.players.some((p) => p.pid === S.host)) S.host = (S.players[0] || {}).pid || "";
     },
+    pick(d) {
+      S.g = ((S.g | 0) + d + GAMES.length) % GAMES.length;
+      setG(S.g);
+      preload();
+    },
     voice() {
       snd(() => {
       });
@@ -913,7 +935,7 @@ var _a, _b;
       special();
       S.screen = "board";
       fx.ok();
-      say([700, "hello-" + rnd(2)]);
+      say([700, "hello-" + (S.g && KC.c ? 2 + rnd(4) : rnd(2))]);
     },
     open(i, j) {
       mark();
@@ -932,7 +954,7 @@ var _a, _b;
       };
       if (S.kind === "cat") {
         fx.cat();
-        say([500, "cat-" + rnd(2)]);
+        say([500, "cat-" + rnd(KC.c ? 3 : 2)]);
       } else if (isTask()) {
         S.buzz = S.turn;
         say([id("q")]);
@@ -979,8 +1001,9 @@ var _a, _b;
     show() {
       mark();
       stop();
-      say(["none-0", 250, id("a")]);
-      reveal("Ніхто не знав. Зібралися, бляха, інтелектуали");
+      const z = rnd(KC.c ? 3 : 1);
+      say(["none-" + z, 250, id("a")]);
+      reveal(["Ніхто не знав. Зібралися, бляха, інтелектуали", "Тиша. Чутно, як у когось скрипить мозок", "Ганьба, панове! Навіть холодець здригнувся"][z]);
     },
     back() {
       stop();
@@ -1000,7 +1023,7 @@ var _a, _b;
         say([300, "f-0"]);
       } else {
         S.round = 1;
-        say([300, "round2"]);
+        say([300, KC.c && rnd(2) ? "round3" : "round2"]);
         S.turn = S.players.reduce((m, p, i, a) => p.score < a[m].score ? i : m, 0);
       }
     },
@@ -1028,7 +1051,10 @@ var _a, _b;
       S.screen = "end";
       fx.ok();
       party();
-      say([900, "win"]);
+      S.players.forEach((p) => {
+        if (p.score === Math.max(...S.players.map((x) => x.score))) p.w = (p.w || 0) + 1;
+      });
+      say([900, ["win", "win-1", "win-2"][rnd(KC.c ? 3 : 1)]]);
     },
     p(i) {
       if (S.screen === "q") return buzz(i), 1;
@@ -1087,7 +1113,9 @@ var _a, _b;
       if (S.ask) {
         stop();
         clearInterval(tick);
-        S = { screen: "setup", players: S.players.map((p) => __spreadProps(__spreadValues({}, p), { score: 0 })), round: 0, used: {}, turn: 0, hist: [], mute: S.mute, host: S.host };
+        S = { screen: "setup", players: S.players.map((p) => __spreadProps(__spreadValues({}, p), { score: 0 })), round: 0, used: {}, turn: 0, hist: [], mute: S.mute, host: S.host, g: ((S.g | 0) + 1) % GAMES.length };
+        setG(S.g);
+        preload();
       } else {
         S.ask = 1;
         setTimeout(() => {
@@ -1164,7 +1192,11 @@ var _a, _b;
         o = JSON.parse(localStorage.getItem(KEY));
       } catch (e) {
       }
-      if (o && V[o.screen] && ((_a2 = o.players) == null ? void 0 : _a2.length)) S = o;
+      if (o && V[o.screen] && ((_a2 = o.players) == null ? void 0 : _a2.length)) {
+        S = o;
+        if (S.g == null) S.g = S.screen === "setup" ? 1 : 0;
+      }
+      setG(S.g | 0);
       S.ask = 0;
       draw();
       if (S.left > 0 && (S.buzz != null || ((_b2 = S.f) == null ? void 0 : _b2.step) === 1) && !S.shown) count(S.left);
